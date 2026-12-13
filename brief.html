@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>来料检验与供应商整改 · SQM V1.0</title><style>
+*{box-sizing:border-box}body{font:16px/1.75 "Microsoft YaHei","PingFang SC",sans-serif;color:#192d41;background:#f5f7f8;margin:0}
+main{margin:32px auto 70px;background:white;max-width:980px;border-top:5px solid #086a68;padding:40px 6% 56px;padding-inline:clamp(22px,5vw,62px)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3.7vw,36px);line-height:1.3;margin:10px 0 18px;letter-spacing:-.02em}h2{font-size:23px;line-height:1.45;border-top:1px solid #adbec6;padding-top:22px;margin:30px 0 12px}h3{margin-top:19px;font-size:17px}
+p{margin:10px 0}p.k{color:#066a65;font-size:14px;font-weight:600;letter-spacing:.06em}
+a{color:#066762;text-underline-offset:4px;text-decoration-thickness:1px;}
+a:hover{color:#a05510}a:focus-visible,summary:focus-visible{outline:3px solid #da8828}
+nav{display:flex;flex-wrap:wrap;gap:10px 25px;align-items:center;font-size:15px;margin:18px 0;font-weight:600}
+nav a.primary{background:#086460;color:#fff;padding:7px 15px;text-decoration:none;border-radius:4px}
+table{font-size:15px;border-collapse:collapse;width:100%;text-align:left;line-height:1.6;margin:12px 0}
+.table{overflow-x:auto}td,th{padding:9px 12px;border-bottom:1px solid #dae3e6;vertical-align:top}
+tr:nth-child(even) td{background:#f7f9fa}th{background:#e2f1ee;color:#144c49}td:first-child{font-weight:600;white-space:nowrap}
+.note,.muted{font-size:14.5px;color:#42586a}.note{border-left:3px solid #0d736d;margin:18px 0;padding:8px 16px;background:#f1f7f6}
+summary{cursor:pointer;color:#125f5c;font-weight:700;margin:10px 0}details{border-top:1px solid #dce4e8;margin-top:16px}
+blockquote{margin:13px 0 16px;padding-left:18px;border-left:3px solid #9dbfbc}
+.num td:nth-child(n+3),.num th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}.num{min-width:630px}.num td:nth-child(2){min-width:150px}
+footer{border-top:1px solid #d7e1e2;margin-top:34px;padding-top:14px;display:flex;gap:20px;justify-content:space-between;font-size:14px;color:#496070}
+@media(max-width:680px){main{margin:0 auto;padding:24px 17px 42px}table{min-width:580px}h2{font-size:20px}}
+@media print{body{background:white;font-size:11pt}main{margin:0;padding:0;max-width:none}table{font-size:10pt}h2,h3{break-after:avoid}tr,p,blockquote{break-inside:avoid}a{color:#164d4a}.table{overflow:visible}}
+</style></head><body><main id="top"><a style="display:inline-block;padding:6px 0 12px" href="./">← 全部作品</a>
+<p class="k">梅廷俊　/　产品需求文档 · 阅读版　/　2026.12</p>
+<h1>来料抽检拒收后，谁能放行？</h1>
+<p>消费电子来料出现质量问题时，检验员负责记录缺陷，质量主管决定如何处置，仓库负责执行。库存状态和供应商整改进度分别记录，避免货物处理完就提前关闭质量问题。</p>
+<nav><a class="primary" href="sqm.html">打开交互原型</a><a href="#batch">模拟批次</a><a href="#rules">12 条规则</a><a href="#access">角色与验收</a><a href="#scope">版本取舍</a></nav>
+<p class="note">个人产品设计项目。所有物料、单据及数量均为模拟数据。原型演示操作和权限差异，未连接企业库存、财务或供应商系统。本文摘编自 SQM V1.0 完整 PRD。</p>
+<h2>从收货到结案，保留两条记录</h2>
+<p><strong>货物去向。</strong>采购员创建送货通知单。仓库收货时生成批次号，检验员在来料检验单中记录抽检结果。拒收后先冻结整批库存，由质量工程师起草不良品处理单，质量主管审批，仓库按批准数量分批执行。</p>
+<p><strong>整改进度。</strong>供应商在整改单中提交临时管控措施、根因和长期对策，解释缺陷为何没有在发货前被发现。质量工程师审核报告及复验结果后才能结案。原检验单保留拒收记录。</p>
+<h2 id="batch">两批来料，各抽检 80 件</h2>
+<p>本例参照 GB/T 2828.1-2012 设计抽样计划。每批 1,000 件，字码 J，AQL 1.0，主要缺陷接收数为 2、拒收数为 3。A 批检出 2 个主要缺陷，满足接收条件。B 批检出 3 个，整批转入冻结仓。</p>
+<div class="table"><table class="num"><thead><tr><th>步骤</th><th>业务动作</th><th>待检</th><th>合格可用</th><th>冻结隔离</th><th>退货待出</th><th>合计</th></tr></thead><tbody><tr><td>1</td><td>A、B 两批收货，各 1,000 件</td><td>2,000</td><td>0</td><td>0</td><td>0</td><td>2,000</td></tr><tr><td>2</td><td>A 批接收，转合格仓</td><td>1,000</td><td>1,000</td><td>0</td><td>0</td><td>2,000</td></tr><tr><td>3</td><td>B 批拒收，转冻结仓</td><td>0</td><td>1,000</td><td>1,000</td><td>0</td><td>2,000</td></tr><tr><td>4</td><td>200 件转退货待出仓</td><td>0</td><td>1,000</td><td>800</td><td>200</td><td>2,000</td></tr><tr><td>5</td><td>挑选 800 件，700 件合格</td><td>0</td><td>1,700</td><td>100</td><td>200</td><td>2,000</td></tr><tr><td>6</td><td>发起供应商整改</td><td>0</td><td>1,700</td><td>100</td><td>200</td><td>2,000</td></tr><tr><td>7</td><td>提交临时管控措施</td><td>0</td><td>1,700</td><td>100</td><td>200</td><td>2,000</td></tr><tr><td>8</td><td>提交根因与长期对策</td><td>0</td><td>1,700</td><td>100</td><td>200</td><td>2,000</td></tr><tr><td>9</td><td>剩余 100 件复验合格</td><td>0</td><td>1,800</td><td>0</td><td>200</td><td>2,000</td></tr><tr><td>10</td><td>质量工程师验收整改并结案</td><td>0</td><td>1,800</td><td>0</td><td>200</td><td>2,000</td></tr></tbody></table></div>
+<p class="note">第 5 步仍有 100 件待复验，不能提前转入合格仓。第 10 步，合格可用 1,800 件，退货待出 200 件。首版只记录退货处置，实物尚未出库，因此仍计入库存。</p>
+<h2 id="rules">哪些操作需要拦截</h2>
+<div class="table"><table class=""><thead><tr><th>编号</th><th>控制点</th><th>触发条件与处理方式</th></tr></thead><tbody><tr><td>R-01</td><td>批量匹配</td><td>按批量和检验水平查找抽样字码，检查样本量是否与配置相符。</td></tr><tr><td>R-02</td><td>样本量</td><td>实际样本量必须与字码对应的样本量一致，否则不得提交。</td></tr><tr><td>R-03</td><td>自动判定</td><td>按接收数和拒收数判定检验结论，禁止人工修改判定结果。</td></tr><tr><td>R-04</td><td>致命缺陷</td><td>本方案规定发现 1 个致命缺陷即拒收，并发起供应商整改。</td></tr><tr><td>R-05</td><td>缺少参数</td><td>抽样参数组合未配置时暂停判定，交由质量工程师维护。</td></tr><tr><td>R-06</td><td>关联处置</td><td>检验结论不为接收时，必须生成不良品处理单。</td></tr><tr><td>R-07</td><td>来源字段</td><td>物料编码、批次号和采购组织从检验单带入，禁止修改。</td></tr><tr><td>R-08</td><td>数量核对</td><td>各处置行数量之和等于待处置数量。内部转仓前后，四仓合计不变。</td></tr><tr><td>R-09</td><td>更正留痕</td><td>已生效的单据禁止物理删除。符合反审核条件时记录原因并保留原始记录。</td></tr><tr><td>R-10</td><td>整改关联</td><td>命中强制整改条件时，未关联整改单不得结案。</td></tr><tr><td>R-11</td><td>整改审核</td><td>按阶段检查提交时限，退回未说明缺陷为何流出或只写“加强员工培训”的答复。</td></tr><tr><td>R-12</td><td>供应商权限</td><td>仅展示本供应商的记录，隐藏采购底价等内部字段。原型只验证视图和模拟响应。</td></tr></tbody></table></div>
+<h2 id="access">六个业务角色，三个原型视图</h2>
+<p>文档覆盖采购员、仓库收货员、检验员、质量工程师、质量主管和外部供应商。原型重点演示以下三个角色。打开原型后切换角色，对照同一批数据检查可见字段和操作权限。</p>
+<div class="table"><table class=""><thead><tr><th>原型视图</th><th>采购底价</th><th>验收动作</th></tr></thead><tbody><tr><td>质量工程师</td><td>脱敏展示</td><td>检查抽样结论，审核供应商提交的根因与对策。</td></tr><tr><td>质量主管</td><td>可见原值</td><td>审批处置方案。单据生效且库存尚未过账时，按权限填写原因后反审核。</td></tr><tr><td>外部供应商</td><td>整列隐藏</td><td>仅对本企业的整改单提交回复，不能查看其他供应商记录。</td></tr></tbody></table></div>
+<p>在整改表单中尝试只填“加强员工培训”，并将流出原因留空。预期表单提示补充可验证的根因与漏检环节。再查看库存推演的第 3、5、9 步，确认 B 批冻结数量依次为 1,000、100、0 件。</p>
+<h2 id="scope">首版保留质量处置和整改，七项需求延后</h2>
+<div class="table"><table class=""><thead><tr><th>编号</th><th>首版暂不覆盖</th><th>取舍依据</th></tr></thead><tbody><tr><td>C-1</td><td>自动财务对账 / 扣款结算</td><td>扣款与结算需要财务系统核对订单、发票和退货。首版只记录质量处置结果。</td></tr><tr><td>C-2</td><td>车间 MES 过程 SPC 联动</td><td>首版聚焦入厂检验，缺少工位和设备过程数据，暂不分析车间工序能力。</td></tr><tr><td>C-3</td><td>供应商绩效自动排名</td><td>单批推演无法支持供应商长期评价，排名还需历史合格率及整改时效。</td></tr><tr><td>C-4</td><td>多工厂 / 多法人跨组织结算</td><td>本方案按单工厂、单法人设计，跨组织转移涉及货权和内部结算。</td></tr><tr><td>C-5</td><td>AI 视觉外观自动判定</td><td>外观自动判定依赖标准样品、标注数据和拍摄条件。首版保留人工判定记录。</td></tr><tr><td>C-6</td><td>供应商门户自助建 ASN / 电子签章</td><td>采购员先代录送货通知，供应商确认发货。自助建单需要先对齐主数据。</td></tr><tr><td>C-7</td><td>退货实物出库与物流对接</td><td>质量主管批准退货后，货物进入退货待出仓。实物出库需另接仓储与物流系统。</td></tr></tbody></table></div>
+<nav><a class="primary" href="sqm.html">打开交互原型</a></nav>
+<footer><span>梅廷俊 · SQM V1.0　/　个人产品设计与原型验证</span><a href="#top">回到顶部</a></footer></main></body></html>

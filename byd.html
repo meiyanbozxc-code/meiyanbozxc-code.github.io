@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>比亚迪欧洲经营测算 · 模型节选</title><style>
+*{box-sizing:border-box}body{font:16px/1.75 "Microsoft YaHei","PingFang SC",sans-serif;color:#192d41;background:#f5f7f8;margin:0}
+main{margin:32px auto 70px;background:white;max-width:980px;border-top:5px solid #086a68;padding:40px 6% 56px;padding-inline:clamp(22px,5vw,62px)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3.7vw,36px);line-height:1.3;margin:10px 0 18px;letter-spacing:-.02em}h2{font-size:23px;line-height:1.45;border-top:1px solid #adbec6;padding-top:22px;margin:30px 0 12px}h3{margin-top:19px;font-size:17px}
+p{margin:10px 0}p.k{color:#066a65;font-size:14px;font-weight:600;letter-spacing:.06em}
+a{color:#066762;text-underline-offset:4px;text-decoration-thickness:1px;}
+a:hover{color:#a05510}a:focus-visible,summary:focus-visible{outline:3px solid #da8828}
+nav{display:flex;flex-wrap:wrap;gap:10px 25px;align-items:center;font-size:15px;margin:18px 0;font-weight:600}
+nav a.primary{background:#086460;color:#fff;padding:7px 15px;text-decoration:none;border-radius:4px}
+table{font-size:15px;border-collapse:collapse;width:100%;text-align:left;line-height:1.6;margin:12px 0}
+.table{overflow-x:auto}td,th{padding:9px 12px;border-bottom:1px solid #dae3e6;vertical-align:top}
+tr:nth-child(even) td{background:#f7f9fa}th{background:#e2f1ee;color:#144c49}td:first-child{font-weight:600;white-space:nowrap}
+.note,.muted{font-size:14.5px;color:#42586a}.note{border-left:3px solid #0d736d;margin:18px 0;padding:8px 16px;background:#f1f7f6}
+summary{cursor:pointer;color:#125f5c;font-weight:700;margin:10px 0}details{border-top:1px solid #dce4e8;margin-top:16px}
+blockquote{margin:13px 0 16px;padding-left:18px;border-left:3px solid #9dbfbc}
+.num td:nth-child(n+3),.num th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}.num{min-width:630px}.num td:nth-child(2){min-width:150px}
+footer{border-top:1px solid #d7e1e2;margin-top:34px;padding-top:14px;display:flex;gap:20px;justify-content:space-between;font-size:14px;color:#496070}
+@media(max-width:680px){main{margin:0 auto;padding:24px 17px 42px}table{min-width:580px}h2{font-size:20px}}
+@media print{body{background:white;font-size:11pt}main{margin:0;padding:0;max-width:none}table{font-size:10pt}h2,h3{break-after:avoid}tr,p,blockquote{break-inside:avoid}a{color:#164d4a}.table{overflow:visible}}
+</style></head><body><main id="top"><a style="display:inline-block;padding:6px 0 12px" href="./">← 全部作品</a>
+<style>
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:15px 35px;padding-block:12px}
+label{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}input{margin:7px 0;width:100%;accent-color:#096e66}
+output{font-variant-numeric:tabular-nums;color:#065e57;font-weight:700}
+.results{padding:15px 0;border-block:1px solid #c1d6d3;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.results output{display:block;font-size:clamp(22px,3vw,28px)}button{cursor:pointer;border:1px solid #0d706c;border-radius:3px;padding:7px 14px;background:white;color:#165d56;font:inherit}button:hover{background:#ebf4f2}
+@media(max-width:640px){.sliders{grid-template-columns:1fr}.results{grid-template-columns:1fr 1fr}.results div:last-child{grid-column:span 2}}
+</style>
+<p class="k">经营分析　/　汽车行业　/　Excel 模型节选</p>
+<h1>比亚迪欧洲市场的供给与成本测算</h1>
+<p>进口受限时，全年还有多少插混车可供销售？既有工厂处在产能爬坡期时，销量降低会把单车成本节约门槛推高多少？</p>
+<p class="note">本页采用个人研究的模拟假设。清关比例、天数、投资额及销量均为情景参数，不代表企业实际配额、经营数据或政策预测。两个情景分别计算，销量口径不同。</p>
+<h2>进口限制如何影响全年可售量？</h2>
+<p>假设年度计划销售 15 万辆，插混车型占 40%，即 60,000 辆。需求按 365 天均匀分布，受限期外正常清关，未清关车辆不计入可售量。期初已清关库存仅用于补缺。</p>
+<div class="sliders">
+<label>受限期清关比例<output id="rt"></output><input type="range" id="rate" min="0" max="100" value="80" step="5"></label>
+<label>受限期天数<output id="dt"></output><input type="range" id="days" min="0" max="365" value="169"></label>
+<label>期初已清关库存<output id="it"></output><input type="range" id="inventory" min="0" max="10000" step="500" value="0"></label>
+</div>
+<div class="results" aria-live="polite"><div>受限期计划量<output id="covered"></output></div><div>全年可售量<output id="sale"></output></div><div>计划缺口<output id="gap"></output></div></div>
+<nav><button id="base">恢复中档假设</button><button id="stop">受限期配额用尽</button><button id="stock">配额用尽，动用 1,000 辆库存</button></nav>
+<p>受限期为 169 天、期初库存为零时，受限期清关比例由 80% 降至 0，全年可售量由 <b>54,443 辆降至 32,219 辆</b>。其余 196 天的计划量仍可正常清关。若另有 1,000 辆已清关库存，全年可售量回升至 33,219 辆。</p>
+<p class="muted">按全年计划及天数计算受限期计划量，四舍五入至整辆。受限期可清关量向下取整。全年可售量取计划上限与全年可供量中的较小值。对应原模型 03_Product_Mix 第 28–34 行。</p>
+<h2>本地生产每辆车至少要节约多少？</h2>
+<p>比较既有工厂继续爬坡与从中国出口同款纯电车型。假设每年新增固定现金支出 6,000 万欧元、未来增量投资 1 亿欧元、折现率 10%、评价期 8 年。已发生且不可收回的投资不计入增量现金流。</p>
+<div class="sliders"><label>年销量<output id="vt"></output><input type="range" id="volume" min="50000" max="300000" step="5000" value="150000"></label></div>
+<div class="results" aria-live="polite"><div>年化门槛<output>7,874.44 万欧元</output></div><div>最低单车节约额<output id="unit"></output></div><div>较 15 万辆情景<output id="delta"></output></div></div>
+<nav><button id="v15">年销 15 万辆</button><button id="v10">年销 10 万辆</button></nav>
+<p>年销量从 15 万辆降至 10 万辆时，覆盖新增固定支出与未来投资所需的最低单车节约额从 <b>524.96 欧元升至 787.44 欧元</b>，提高 50%。比较生产方案时，应同时检验销量和单车成本假设。</p>
+<p class="muted">年金现值系数 = [1 − (1 + 10%)⁻⁸] ÷ 10%。最低单车节约额 =（新增年度固定现金支出 + 未来增量投资 ÷ 年金现值系数）÷ 年销量。按税前、零残值、年末等额现金流测算，未计营运资金。对应原模型 05_Localization 的 D9–D17。</p>
+<script>
+const $=id=>document.getElementById(id);
+const number=n=>n.toLocaleString('en-US');
+function refresh(){
+const c=+$('rate').value,d=+$('days').value,i=+$('inventory').value,v=+$('volume').value;
+const q=Math.round(60000*d/365),a=Math.min(60000,60000-q+Math.floor(q*c/100)+i);
+const k=(60000000+100000000*.1/(1-Math.pow(1.1,-8)))/v;
+const delta=(150000/v-1)*100;
+const display={rt:c+'%',dt:d+' 天',it:number(i)+' 辆',vt:number(v)+' 辆',covered:number(q)+' 辆',sale:number(a)+' 辆',gap:number(60000-a)+' 辆',unit:k.toFixed(2)+' 欧元',delta:(delta>0?'+':'')+delta.toFixed(1)+'%'};
+for(const [key,value] of Object.entries(display))$(key).textContent=value
+}
+for(const key of ['rate','days','inventory','volume'])$(key).oninput=refresh;
+for(const [key,ratio,inventory] of [['base',80,0],['stop',0,0],['stock',0,1000]])$(key).onclick=()=>{$('rate').value=ratio;$('days').value=169;$('inventory').value=inventory;refresh()};
+for(const [key,n] of [['v15',150000],['v10',100000]])$(key).onclick=()=>{$('volume').value=n;refresh()};
+refresh();
+</script>
+<footer><span>梅廷俊 · 商业分析项目　/　2026.12</span><a href="#top">回到顶部</a></footer></main></body></html>

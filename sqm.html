@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SQM 供应商质量管理中台 V1.0 · 单文件交互原型</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:#eef2f8;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed}
+h1,h2,h3,h4,p{margin:0}
+a{color:#1d4ed8;text-decoration:none}
+.app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{height:58px;flex:0 0 58px;display:flex;align-items:center;gap:18px;padding:0 20px;background:#fff;border-bottom:1px solid #e2e8f0;box-shadow:0 1px 2px rgba(15,23,42,.04);position:sticky;top:0;z-index:40}
+.brand{display:flex;align-items:center;gap:10px;min-width:268px}
+.brand-logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#1d4ed8,#06b6d4);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;letter-spacing:.5px;box-shadow:0 2px 6px rgba(29,78,216,.28)}
+.brand-text{display:flex;flex-direction:column;line-height:1.25}
+.brand-text strong{font-size:14px;letter-spacing:.2px}
+.brand-text span{font-size:10.5px;color:#64748b}
+.role-switch{display:flex;padding:3px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:9px;gap:2px}
+.role-btn{border:0;background:transparent;padding:6px 14px;border-radius:7px;font-size:12.5px;color:#475569;font-weight:500;transition:all .15s;white-space:nowrap}
+.role-btn:hover{color:#1d4ed8}
+.role-btn.active{background:#fff;color:#1d4ed8;font-weight:650;box-shadow:0 1px 3px rgba(15,23,42,.14)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:9px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:#f8fafc;border:1px solid #e2e8f0;font-size:11px;color:#475569;white-space:nowrap;max-width:330px;overflow:hidden;text-overflow:ellipsis}
+.chip.scope-chip{background:#eef4ff;border-color:#dbe7fe;color:#1d4ed8}
+.perm-chip{cursor:pointer;background:#f0fdf4;border-color:#dcfce7;color:#15803d;font-weight:650}
+.perm-chip:hover{background:#dcfce7}
+.user-chip{display:flex;align-items:center;gap:8px;padding-left:10px;border-left:1px solid #e2e8f0}
+.avatar{width:30px;height:30px;border-radius:50%;background:#1d4ed8;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:650;flex:0 0 30px}
+.user-meta{display:flex;flex-direction:column;line-height:1.2;max-width:168px}
+.user-meta strong{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-meta span{font-size:10px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layout{flex:1;display:flex;min-height:0}
+.sidebar{width:232px;flex:0 0 232px;background:#0b1729;color:#cbd5e1;padding:14px 10px 24px;overflow-y:auto}
+.nav-group{margin-bottom:12px}
+.nav-group-label{font-size:9.5px;letter-spacing:1.4px;color:#5a6b85;padding:7px 12px 5px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;color:#cbd5e1;font-size:12.5px;cursor:pointer;border:1px solid transparent;margin-bottom:2px;user-select:none;transition:background .12s}
+.nav-item:hover{background:#15243d;color:#fff}
+.nav-item.active{background:linear-gradient(90deg,#1c3563,#16294a);color:#fff;border-color:#254a86;box-shadow:inset 2px 0 0 #3b82f6}
+.nav-item.locked{color:#5b6b84;cursor:not-allowed}
+.nav-item.locked:hover{background:#101d31;color:#6b7b94}
+.nav-item .nav-lock{margin-left:auto;font-size:10px;opacity:.9}
+.nav-icon{width:17px;height:17px;flex:0 0 17px;display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.92}
+.nav-badge{margin-left:auto;background:#1d4ed8;color:#fff;font-size:9.5px;border-radius:999px;padding:0 6px;height:16px;line-height:16px;min-width:16px;text-align:center}
+.nav-badge.warn{background:#d97706}
+.side-foot{margin-top:16px;padding:10px 12px;border-radius:8px;background:#101d31;border:1px solid #1b2c47;font-size:10px;color:#7c8ba3;line-height:1.65}
+.side-foot b{color:#93a4bd;font-weight:600}
+.main{flex:1;min-width:0;overflow-y:auto;padding:18px 22px 44px}
+.page-head{display:flex;align-items:flex-end;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.page-title{font-size:19px;font-weight:650;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.page-sub{font-size:11.5px;color:#64748b;margin-top:3px}
+.page-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.notice{display:flex;gap:8px;align-items:flex-start;padding:9px 12px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:11.5px;margin-bottom:14px;line-height:1.6}
+.notice.info{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.notice.ok{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
+.notice.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:11px;box-shadow:0 1px 2px rgba(15,23,42,.04);margin-bottom:14px;overflow:hidden}
+.card-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #eef2f7;flex-wrap:wrap}
+.card-title{font-size:13.5px;font-weight:650}
+.card-sub{font-size:10.5px;color:#64748b;margin-top:1px}
+.card-head .right{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.card-body{padding:14px 16px}
+.card-body.tight{padding:0}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid #e2e8f0;border-radius:11px;padding:13px 14px 12px;position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#1d4ed8}
+.kpi.green:before{background:#0f9d58}
+.kpi.amber:before{background:#d97706}
+.kpi.red:before{background:#dc2626}
+.kpi.purple:before{background:#7c3aed}
+.kpi-label{font-size:11px;color:#64748b;display:flex;gap:6px;align-items:center}
+.kpi-value{font-size:23px;font-weight:700;letter-spacing:-.5px;margin:3px 0 0;font-variant-numeric:tabular-nums}
+.kpi-value small{font-size:11px;font-weight:500;color:#94a3b8;margin-left:4px;letter-spacing:0}
+.kpi-foot{font-size:10px;color:#94a3b8;margin-top:2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.grid-2{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);gap:14px;align-items:start}
+.grid-2-even{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.grid-iqc{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:1180px){.grid-2,.grid-2-even,.grid-iqc{grid-template-columns:minmax(0,1fr)}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tbl-wrap{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+table.tbl th{text-align:left;font-weight:600;color:#64748b;background:#f8fafc;padding:8px 10px;border-bottom:1px solid #e2e8f0;white-space:nowrap;font-size:10.5px;letter-spacing:.2px}
+table.tbl td{padding:9px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+table.tbl tr:last-child td{border-bottom:0}
+table.tbl tbody tr:hover{background:#f8fafc}
+.tbl .num{font-variant-numeric:tabular-nums;font-weight:650}
+.tbl .muted{color:#94a3b8}
+.tbl .nowrap{white-space:nowrap}
+.tbl-actions{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;font-size:11px}
+.tag{display:inline-flex;align-items:center;gap:3px;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:600;white-space:nowrap;border:1px solid transparent;line-height:1.7}
+.tag.green{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.tag.blue{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.tag.amber{background:#fffbeb;color:#b45309;border-color:#fde68a}
+.tag.red{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.tag.purple{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe}
+.tag.orange{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+.tag.gray{background:#f8fafc;color:#64748b;border-color:#e2e8f0}
+.tag .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.75}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 12px;border-radius:7px;border:1px solid #d8e0ea;background:#fff;color:#334155;font-size:11.5px;font-weight:550;transition:.15s;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:#93b4f7;color:#1d4ed8;background:#f5f8ff}
+.btn.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.btn.primary:hover:not(:disabled){background:#1e40af;border-color:#1e40af;color:#fff}
+.btn.ghost{background:transparent;border-color:transparent;color:#1d4ed8;padding:0 8px}
+.btn.ghost:hover:not(:disabled){background:#eff6ff}
+.btn.danger{background:#fff;border-color:#fca5a5;color:#b91c1c}
+.btn.danger:hover:not(:disabled){background:#fef2f2}
+.btn.success{background:#0f9d58;border-color:#0f9d58;color:#fff}
+.btn.success:hover:not(:disabled){background:#0b7f47}
+.btn.small{height:26px;padding:0 9px;font-size:10.5px;border-radius:6px}
+.btn.block{width:100%}
+.btn:disabled{background:#f1f5f9;border-color:#e2e8f0;color:#94a3b8}
+.btn.locked{background:#f8fafc;border-color:#e8edf4;color:#94a3b8;cursor:not-allowed}
+.btn.locked:hover{background:#f8fafc;color:#94a3b8;border-color:#e8edf4}
+.btn .lk{font-size:9px;opacity:.9}
+.icon-btn{width:28px;height:28px;border-radius:7px;border:1px solid #e2e8f0;background:#fff;color:#64748b;display:inline-flex;align-items:center;justify-content:center;font-size:13px;line-height:1}
+.icon-btn:hover{background:#f8fafc;color:#0f172a}
+.muted{color:#94a3b8}
+.small{font-size:10.5px}
+.hint{font-size:10.5px;color:#64748b;line-height:1.65;padding:8px 10px;border-radius:7px;background:#f8fafc;border:1px dashed #e2e8f0}
+.hint.warn{background:#fffbeb;border-color:#fde68a;color:#92400e;border-style:solid}
+.hint.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c;border-style:solid}
+.hint.ok{background:#ecfdf5;border-color:#a7f3d0;color:#047857;border-style:solid}
+.masked{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:5px;background:#f1f5f9;border:1px dashed #cbd5e1;color:#94a3b8;font-size:10px;font-weight:600;letter-spacing:.3px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.calc-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media (max-width:900px){.calc-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:10.5px;color:#64748b;font-weight:600;letter-spacing:.2px}
+.field input,.field select,.field textarea{width:100%;border:1px solid #dbe3ee;border-radius:7px;padding:7px 9px;font-size:12px;color:#0f172a;background:#fff;font-family:inherit;outline:none;transition:.15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+.field input[readonly],.field textarea[readonly]{background:#f8fafc;color:#64748b;cursor:default}
+.field textarea{resize:vertical;min-height:62px;line-height:1.6}
+.result-panel{border:1px solid #e2e8f0;border-radius:9px;overflow:hidden}
+.result-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#f8fafc;border-bottom:1px solid #eef2f7}
+.result-cell{padding:9px 12px;border-right:1px solid #eef2f7}
+.result-cell:last-child{border-right:0}
+.result-cell .k{font-size:9.5px;color:#94a3b8;letter-spacing:.6px}
+.result-cell .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.result-cell .v small{font-size:10px;color:#94a3b8;font-weight:500;margin-left:2px}
+.verdict{display:flex;align-items:center;gap:10px;padding:11px 13px;font-size:12px;font-weight:600;border-bottom:1px solid #eef2f7}
+.verdict .badge{font-size:12.5px;font-weight:700;padding:3px 12px;border-radius:7px;letter-spacing:.3px}
+.verdict.accept{background:#f2fdf7;color:#047857}
+.verdict.accept .badge{background:#0f9d58;color:#fff}
+.verdict.reject{background:#fef4f4;color:#b91c1c}
+.verdict.reject .badge{background:#dc2626;color:#fff}
+.verdict.blocked{background:#fffbeb;color:#92400e}
+.verdict.blocked .badge{background:#d97706;color:#fff}
+.verdict .why{font-weight:450;color:inherit;opacity:.9;font-size:10.5px;line-height:1.6}
+.result-body{padding:11px 13px 12px;font-size:10.5px;color:#475569;line-height:1.7}
+.result-body b{color:#0f172a}
+.result-actions{display:flex;gap:7px;flex-wrap:wrap;padding:0 13px 12px}
+.mode-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:11px}
+.mode-seg{border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;background:#f8fafc;opacity:.55;transition:.18s}
+.mode-seg strong{display:block;font-size:11.5px}
+.mode-seg span{font-size:9.5px;color:#94a3b8}
+.mode-seg.active{opacity:1;background:#fff}
+.mode-seg.active.normal{border-color:#0f9d58;box-shadow:0 0 0 2px rgba(15,157,88,.1);color:#047857}
+.mode-seg.active.tightened{border-color:#d97706;box-shadow:0 0 0 2px rgba(217,119,6,.1);color:#b45309}
+.mode-seg.active.paused{border-color:#dc2626;box-shadow:0 0 0 2px rgba(220,38,38,.1);color:#b91c1c}
+.counter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.counter{border:1px solid #eef2f7;border-radius:7px;padding:7px 9px;background:#fbfcfe}
+.counter .k{font-size:9.5px;color:#94a3b8}
+.counter .v{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.counter .v small{font-size:10px;color:#94a3b8;font-weight:500}
+.mini-list{display:flex;flex-direction:column;gap:3px;margin-top:9px}
+.mini-row{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#475569;padding:4px 7px;border-radius:5px;background:#fbfcfe;border:1px solid #f1f5f9}
+.mini-row .t{color:#94a3b8;font-variant-numeric:tabular-nums}
+.inv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media (max-width:980px){.inv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.inv-card{border:1px solid #e2e8f0;border-radius:10px;padding:11px 12px;background:#fff;position:relative;overflow:hidden}
+.inv-card .k{font-size:10.5px;color:#64748b;display:flex;align-items:center;gap:5px}
+.inv-card .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.6px;margin:2px 0 1px;line-height:1.15}
+.inv-card .v small{font-size:10px;color:#94a3b8;font-weight:500;margin-left:3px}
+.inv-card .d{font-size:10px;color:#94a3b8;min-height:15px}
+.inv-card .d.up{color:#b45309}
+.inv-card .d.down{color:#1d4ed8}
+.inv-bar{height:4px;border-radius:3px;background:#f1f5f9;overflow:hidden;margin-top:6px}
+.inv-bar i{display:block;height:100%;border-radius:3px;transition:width .35s}
+.inv-card.pending .inv-bar i{background:#2563eb}
+.inv-card.available .inv-bar i{background:#0f9d58}
+.inv-card.frozen .inv-bar i{background:#dc2626}
+.inv-card.ret .inv-bar i{background:#d97706}
+.assert-banner{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:9px;border:1px solid #a7f3d0;background:#ecfdf5;color:#047857;font-size:12px;font-weight:600;margin-bottom:12px;flex-wrap:wrap}
+.assert-banner.bad{border-color:#fecaca;background:#fef2f2;color:#b91c1c}
+.assert-banner .eq{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;font-weight:500;opacity:.85}
+.assert-banner .spacer{flex:1}
+.assert-pill{font-size:10px;background:#fff;border:1px solid currentColor;padding:1px 8px;border-radius:999px}
+.step-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.step-dots{display:flex;align-items:center;gap:3px}
+.step-dot{width:18px;height:18px;border-radius:50%;background:#f1f5f9;color:#94a3b8;font-size:9px;display:flex;align-items:center;justify-content:center;border:1px solid #e2e8f0;cursor:pointer;transition:.15s;font-variant-numeric:tabular-nums}
+.step-dot:hover{border-color:#93b4f7;color:#1d4ed8}
+.step-dot.done{background:#e8f5ee;border-color:#a7f3d0;color:#047857}
+.step-dot.current{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:700;box-shadow:0 0 0 3px rgba(29,78,216,.15)}
+.step-dot.locked{opacity:.55;cursor:not-allowed}
+.tl{display:flex;flex-direction:column}
+.tl-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed #eef2f7;cursor:pointer}
+.tl-item:last-child{border-bottom:0}
+.tl-item:hover .tl-title{color:#1d4ed8}
+.tl-dot{width:22px;height:22px;flex:0 0 22px;border-radius:50%;border:1px solid #e2e8f0;background:#f8fafc;color:#94a3b8;font-size:9.5px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;margin-top:1px}
+.tl-item.done .tl-dot{background:#e8f5ee;border-color:#a7f3d0;color:#047857}
+.tl-item.current .tl-dot{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:700}
+.tl-body{flex:1;min-width:0}
+.tl-title{font-size:11.5px;font-weight:600;color:#334155;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tl-desc{font-size:10.5px;color:#64748b;margin-top:1px;line-height:1.55}
+.tl-q{font-size:10px;color:#94a3b8;margin-top:2px;font-variant-numeric:tabular-nums;display:flex;gap:8px;flex-wrap:wrap}
+.tl-q b{color:#475569;font-weight:600}
+.tl-sum{font-size:10px;color:#047857;font-weight:600;white-space:nowrap;margin-top:2px}
+.drawer-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:60;animation:fade .16s ease}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,96vw);background:#fff;z-index:61;display:flex;flex-direction:column;box-shadow:-8px 0 32px rgba(15,23,42,.2);animation:slidein .2s ease}
+@keyframes slidein{from{transform:translateX(28px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.drawer-head{display:flex;align-items:flex-start;gap:10px;padding:14px 18px;border-bottom:1px solid #e2e8f0;background:#fff;flex:0 0 auto}
+.drawer-title{font-size:14.5px;font-weight:650;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.drawer-sub{font-size:10.5px;color:#64748b;margin-top:2px;line-height:1.6}
+.drawer-head .spacer{flex:1}
+.drawer-body{flex:1;overflow-y:auto;padding:14px 18px 18px;background:#fbfcfe}
+.drawer-foot{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding:11px 18px;border-top:1px solid #e2e8f0;background:#fff;flex-wrap:wrap}
+.drawer-foot .spacer{flex:1}
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid #e2e8f0;border-radius:9px;overflow:hidden;background:#fff;margin-bottom:12px}
+.info-item{padding:8px 11px;border-bottom:1px solid #f1f5f9;min-width:0}
+.info-item:nth-child(odd){border-right:1px solid #f1f5f9}
+.info-item .k{font-size:9.5px;color:#94a3b8;letter-spacing:.3px}
+.info-item .v{font-size:11.5px;color:#0f172a;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info-item .v.mono{font-weight:600}
+.progress{height:5px;border-radius:3px;background:#f1f5f9;overflow:hidden;margin:7px 0 3px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#1d4ed8,#06b6d4);border-radius:3px;transition:width .3s}
+.d-section{border:1px solid #e2e8f0;border-radius:9px;background:#fff;padding:10px 12px;margin-bottom:9px}
+.d-section .dh{display:flex;align-items:center;gap:7px;margin-bottom:5px;flex-wrap:wrap}
+.d-no{font-size:9.5px;font-weight:700;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;border-radius:5px;padding:0 5px;letter-spacing:.4px}
+.d-label{font-size:11.5px;font-weight:600;color:#334155}
+.d-req{font-size:9px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:999px;padding:0 6px}
+.d-note{font-size:9.5px;color:#94a3b8;margin-left:auto}
+.d-section textarea{width:100%;border:1px solid #dbe3ee;border-radius:7px;padding:7px 9px;font-size:11.5px;line-height:1.65;font-family:inherit;resize:vertical;min-height:56px;outline:none;background:#fff;color:#0f172a}
+.d-section textarea:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+.d-section textarea[readonly]{background:#f8fafc;color:#64748b}
+.d-section.required{padding-top:6px}
+.inline-error{display:flex;gap:8px;align-items:flex-start;padding:9px 11px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:10.5px;line-height:1.65;margin-bottom:10px}
+.reject-area{display:flex;flex-direction:column;gap:6px;width:100%}
+.reject-area textarea{width:100%;min-height:64px;border:1px solid #fca5a5;border-radius:8px;padding:8px 10px;font-size:11.5px;line-height:1.6;font-family:inherit;resize:vertical;outline:none}
+.api-log{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;color:#475569;background:#0f172a;color:#cbd5e1;border-radius:8px;padding:8px 10px;line-height:1.7;max-height:110px;overflow:auto;margin-top:9px;white-space:pre-wrap;word-break:break-all}
+.stage-hist{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.stage-hist .h-row{display:flex;gap:8px;font-size:10px;color:#475569;line-height:1.6}
+.stage-hist .h-time{color:#94a3b8;white-space:nowrap;font-variant-numeric:tabular-nums}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:70;animation:fade .15s ease}
+.modal-card{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:86vh;overflow:auto;background:#fff;border-radius:12px;z-index:71;box-shadow:0 20px 48px rgba(15,23,42,.28);animation:fade .16s ease}
+.modal-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #e2e8f0}
+.modal-head .t{font-size:14px;font-weight:650}
+.modal-body{padding:16px 18px;font-size:12px;line-height:1.75;color:#334155}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid #e2e8f0;background:#fbfcfe}
+.perm-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.perm{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:9.5px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:5px;padding:1px 6px;line-height:1.6}
+.toast-root{position:fixed;right:18px;bottom:18px;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.toast{display:flex;align-items:flex-start;gap:8px;max-width:380px;background:#0f172a;color:#fff;font-size:11.5px;line-height:1.6;padding:9px 13px;border-radius:9px;box-shadow:0 10px 28px rgba(15,23,42,.32);animation:toastin .18s ease;transition:opacity .24s,transform .24s}
+@keyframes toastin{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.toast.out{opacity:0;transform:translateY(6px)}
+.toast .toast-dot{width:6px;height:6px;border-radius:50%;margin-top:6px;flex:0 0 6px;background:#60a5fa}
+.toast.success .toast-dot{background:#34d399}
+.toast.danger .toast-dot{background:#f87171}
+.toast.warn .toast-dot{background:#fbbf24}
+.perm-table td,.perm-table th{font-size:10px;padding:6px 7px;text-align:center}
+.perm-table td:first-child,.perm-table th:first-child{text-align:left;white-space:nowrap}
+.perm-table tr.cur{background:#eff6ff}
+.perm-table .yes{color:#047857;font-weight:700}
+.perm-table .no{color:#cbd5e1}
+pre.code{margin:0;background:#0f172a;color:#cbd5e1;border-radius:9px;padding:12px 14px;font-size:10.5px;line-height:1.75;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace}
+pre.code .c{color:#64748b}
+pre.code .k{color:#93c5fd}
+pre.code .s{color:#86efac}
+.page-foot{margin-top:18px;padding-top:12px;border-top:1px dashed #dbe3ee;font-size:10px;color:#94a3b8;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.selfcheck{display:flex;flex-direction:column;gap:5px}
+.sc-row{display:flex;gap:8px;align-items:flex-start;font-size:11px;padding:5px 8px;border-radius:6px;background:#fbfcfe;border:1px solid #f1f5f9}
+.sc-row .ic{font-weight:700;width:14px;flex:0 0 14px}
+.sc-row.pass .ic{color:#0f9d58}
+.sc-row.fail .ic{color:#dc2626}
+.sc-row .d{color:#94a3b8;font-size:10px}
+.stat-line{display:flex;gap:14px;flex-wrap:wrap;font-size:10.5px;color:#64748b}
+.stat-line b{color:#0f172a}
+.empty{padding:22px;text-align:center;color:#94a3b8;font-size:11.5px}
+.kbd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;border:1px solid #dbe3ee;border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#f8fafc;color:#475569}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toastRoot" class="toast-root" aria-live="polite"></div>
+<noscript><div style="padding:24px;font-family:sans-serif">本原型需要启用 JavaScript 才能运行。</div></noscript>
+<script>
+"use strict";
+
+/* ============================================================================
+ * SQM V1.0 供应商质量管理中台 · 单文件交互原型
+ * 依据：SQM_CONTRACT.md（唯一契约）
+ * 说明：所有数据均为「模拟业务推演测试数据」，不含真实供应商/真实价格/真实良率。
+ * 依赖：零外部依赖（无 CDN / 无外部字体 / 无图片 / 无第三方库）。
+ * ========================================================================== */
+
+/* ------------------------------ 契约常量 ------------------------------ */
+var CONTRACT_ROLES = ['采购员', '仓库收货员', 'IQC 检验员', 'SQE 质量工程师', 'MRB/质量主管', '外部供应商质量接口人'];
+var CONTRACT_DOCS = ['ASN 送货通知单', '仓库收货单', 'IQC 来料检验单', '不良品处理单', 'SCAR/8D 整改单'];
+var WAREHOUSE_NAMES = ['待检仓', '合格可用仓', '冻结隔离仓', '退货待出仓'];
+var TOTAL_QTY = 2000;
+
+/* ------------------------- 权限层（唯一判定入口） ------------------------- */
+/* 角色 → 权限点数组。页面/菜单/字段/按钮一律通过 hasPerm('xxx') 判断，
+   渲染逻辑中不出现任何按角色名字符串分叉的写法。 */
+var ROLE_PERMISSIONS = {
+  '采购员': ['asn:view', 'asn:create', 'receipt:view', 'stock:view', 'scar:view', 'cost:view', 'export:data'],
+  '仓库收货员': ['asn:view', 'receipt:view', 'receipt:create', 'iqc:view', 'disposition:view', 'disposition:execute', 'stock:view', 'stock:adjust', 'export:data'],
+  'IQC 检验员': ['asn:view', 'receipt:view', 'iqc:view', 'iqc:create', 'iqc:submit', 'iqc:reinspect', 'disposition:view', 'scar:view', 'stock:view', 'export:data'],
+  'SQE 质量工程师': ['asn:view', 'receipt:view', 'iqc:view', 'iqc:create', 'iqc:submit', 'iqc:approve', 'iqc:reject', 'iqc:reinspect', 'disposition:view', 'disposition:approve', 'disposition:execute', 'scar:view', 'scar:create', 'scar:verify', 'scar:reject', 'scar:close', 'stock:view', 'stock:adjust', 'audit:view', 'export:data'],
+  'MRB/质量主管': ['asn:view', 'receipt:view', 'iqc:view', 'iqc:approve', 'iqc:reject', 'iqc:reaudit', 'disposition:view', 'disposition:approve', 'disposition:reaudit', 'scar:view', 'scar:create', 'scar:verify', 'scar:reject', 'scar:close', 'stock:view', 'stock:adjust', 'cost:view', 'cost:edit', 'audit:view', 'export:data'],
+  '外部供应商质量接口人': ['asn:view', 'iqc:view', 'disposition:view', 'scar:view', 'scar:submit', 'stock:view', 'export:data', 'data:supplier-isolated']
+};
+
+var ROLE_META = {
+  '采购员': { avatar: '采', org: '采购部 · 品类组', scope: '本部门' },
+  '仓库收货员': { avatar: '仓', org: '仓储部 · 收货组', scope: '本部门' },
+  'IQC 检验员': { avatar: '检', org: '质量部 · IQC 组', scope: '本人' },
+  'SQE 质量工程师': { avatar: '周', org: '质量部 · SQE 组', scope: '本部门及下级' },
+  'MRB/质量主管': { avatar: '主', org: '质量部 · 管理', scope: '全部' },
+  '外部供应商质量接口人': { avatar: '供', org: '示例供应商 · 华锦精密', scope: '外部单供应商（supplier_id 强隔离）' }
+};
+
+/* 顶部三个视角（视角只切换“当前登录角色”，不改变任何业务数据） */
+var VIEW_ROLES = [
+  { key: 'internal', label: '内部 SQE 视角', role: 'SQE 质量工程师' },
+  { key: 'mrb', label: 'MRB/质量主管视角', role: 'MRB/质量主管' },
+  { key: 'external', label: '外部供应商视角', role: '外部供应商质量接口人' }
+];
+
+/* ------------------------------ 业务基础数据 ------------------------------ */
+var SUPPLIERS = {
+  'SUP-10086': { name: '示例供应商 · 华锦精密', short: '华锦精密', contact: '王工', phone: '138****6621' },
+  'SUP-10087': { name: '示例供应商 · 瑞恒新材', short: '瑞恒新材', contact: '李工', phone: '139****3305' },
+  'SUP-10088': { name: '示例供应商 · 联盛成型', short: '联盛成型', contact: '赵工', phone: '137****8842' }
+};
+
+/* GB/T 2828.1-2012 一般检验水平 II · 契约第 6 节锁定参数 */
+var AQL_TABLE = {
+  J: { qty: [501, 1200], n: 80, aql: { '1.0': { ac: 2, re: 3 } } },
+  K: { qty: [1201, 3200], n: 125, aql: { '0.65': { ac: 2, re: 3 }, '1.0': { ac: 3, re: 4 }, '2.5': { ac: 7, re: 8 } } }
+};
+
+/* 四类典型外购来料（模拟作品集场景，不对应真实供应商） */
+var CALC_MATERIALS = [
+  { code: 'MAT-TI-SIL-001', name: '硅胶包胶钛丝骨架', aql: '1.0', checks: '尺寸公差 200/179mm；包胶气泡/毛边；折弯回弹。外观 AQL2.5 需 SQE 参数表维护。' },
+  { code: 'MAT-DP-UNIT-001', name: 'DualPitch 骨气双单元模组', aql: '0.65', checks: '频响曲线；阻抗；异音/无声。关键功能 AQL0.65，CR=0。' },
+  { code: 'MAT-IP55-SEAL-001', name: 'IP55 结构与密封件', aql: '1.0', checks: '气密性/防水；装配间隙；双硅麦网罩。重要功能 AQL1.0，CR=0。' },
+  { code: 'MAT-PCBA-BAT-001', name: '主控 PCBA 与快充电芯', aql: '0.65', checks: '充放电安全；烧录与通断；蓝牙 5.3 主控。关键安全 AQL0.65，CR=0。' }
+];
+
+/* 契约第 7 节：2,000 件库存推演唯一标准路径（步骤 0 为收货前基线） */
+var INV_STEPS = [
+  { n: 0, title: '初始（未收货）', action: 'ASN 未确认，四仓均为 0；收货前基线，不参与 2,000 断言', baseline: true, q: { pending: 0, available: 0, frozen: 0, ret: 0 } },
+  { n: 1, title: 'ASN/收货单确认', action: '批次 A、B 各 1,000 件进入待检仓', q: { pending: 2000, available: 0, frozen: 0, ret: 0 } },
+  { n: 2, title: 'A 批抽检接收', action: 'A 批抽检 80 件，主要缺陷 2（Ac=2）→ 接收；A 批 1,000 件转合格可用仓', q: { pending: 1000, available: 1000, frozen: 0, ret: 0 } },
+  { n: 3, title: 'B 批拒收转冻结', action: 'B 批抽检 80 件，主要缺陷 3（Re=3）→ 拒收；B 批 1,000 件转冻结隔离仓，检验状态切加严', q: { pending: 0, available: 1000, frozen: 1000, ret: 0 } },
+  { n: 4, title: 'B 批 MRB 处置', action: 'MRB 评审：200 件退货、800 件挑选；200 件转退货待出仓', q: { pending: 0, available: 1000, frozen: 800, ret: 200 } },
+  { n: 5, title: '800 件挑选', action: '挑选 800 件：700 件合格转合格可用仓，100 件不合格留冻结隔离仓', q: { pending: 0, available: 1700, frozen: 100, ret: 200 } },
+  { n: 6, title: '触发 SCAR/8D', action: '批次拒收触发 SCAR/8D 整改单，库存不变（异常单独立闭环）', q: { pending: 0, available: 1700, frozen: 100, ret: 200 } },
+  { n: 7, title: '供应商 D1–D3 围堵', action: '供应商提交 D1–D3 围堵措施，库存不变', q: { pending: 0, available: 1700, frozen: 100, ret: 200 } },
+  { n: 8, title: 'D4–D5 永久对策', action: 'D4–D5 永久对策提交，库存不变', q: { pending: 0, available: 1700, frozen: 100, ret: 200 } },
+  { n: 9, title: '冻结批复验', action: '100 件冻结批复验 80 件、0 缺陷 → 接收；100 件转合格可用仓', q: { pending: 0, available: 1800, frozen: 0, ret: 200 } },
+  { n: 10, title: 'SQE 验收结案', action: 'SQE 验收结案，库存不变；退货 200 件仍计入退货待出仓（V1.0 不做实际出库）', q: { pending: 0, available: 1800, frozen: 0, ret: 200 } }
+];
+
+/* SCAR/8D 阶段（契约第 4 节状态机裁剪为原型可点击流程） */
+var SCAR_STAGES = [
+  { key: 0, name: '待供应商提交', owner: 'supplier', fill: ['d1', 'd2', 'd3'], submitLabel: '提交 D1–D3' },
+  { key: 1, name: 'D1-D3待审', owner: 'sqe', rejectTo: 0 },
+  { key: 2, name: 'D4-D5待提交', owner: 'supplier', fill: ['d4_root', 'd4_escape', 'd5'], submitLabel: '提交 D4–D5' },
+  { key: 3, name: 'D4-D5待审', owner: 'sqe', rejectTo: 2 },
+  { key: 4, name: 'D6-D8待提交', owner: 'supplier', fill: ['d6', 'd7', 'd8'], submitLabel: '提交 D6–D8' },
+  { key: 5, name: '待SQE验收', owner: 'sqe', rejectTo: 4 },
+  { key: 6, name: '结案', owner: 'closed' }
+];
+
+var D_SECTIONS = [
+  { no: 'D1', label: '成立小组', key: 'd1', ph: '组长、成员、职责分工与资源投入' },
+  { no: 'D2', label: '问题描述', key: 'd2', ph: '5W2H：批次、数量、缺陷现象、发生工位、时间、影响范围' },
+  { no: 'D3', label: '临时围堵措施', key: 'd3', ph: '围堵范围、隔离数量、在途/在库/客户库存处理、生效时间与验证' },
+  { no: 'D4', label: '根本原因分析', key: 'd4_root', ph: '人机料法环测：可验证的技术/流程根因，禁止只写“加强员工培训”' },
+  { no: 'D4', label: '流出因（为何未在厂内拦截）', key: 'd4_escape', ph: '具体失效的检验工位 / SIP 条款 / 抽样方案 / 放行环节' },
+  { no: 'D5', label: '永久纠正措施', key: 'd5', ph: '措施内容、责任人、完成日期、有效性验证方式' },
+  { no: 'D6', label: '实施与验证', key: 'd6', ph: '实施记录、验证数据、有效性结论' },
+  { no: 'D7', label: '预防再发生', key: 'd7', ph: 'FMEA / 控制计划 / 作业指导书 / 培训记录更新' },
+  { no: 'D8', label: '小组总结与致谢', key: 'd8', ph: '经验教训、标准化文件编号、关闭结论' }
+];
+
+var FIELD_LABEL = {};
+D_SECTIONS.forEach(function (s) { FIELD_LABEL[s.key] = s.no + ' ' + s.label; });
+
+/* ------------------------------ 单据数据（模拟） ------------------------------ */
+var ASN_DOCS = [
+  { no: 'ASN-20261120-01', supplier_id: 'SUP-10086', material_name: '硅胶包胶钛丝骨架', qty: 2000, lines: 2, lot_no: 'LOT-A-20261120 / LOT-B-20261120', receipt_no: 'RCV-20261120-01', status: '已收货', eta: '2026-11-20' },
+  { no: 'ASN-20261118-02', supplier_id: 'SUP-10086', material_name: '硅胶包胶钛丝骨架', qty: 1200, lines: 1, lot_no: 'LOT-C-20261118', receipt_no: 'RCV-20261118-01', status: '已收货', eta: '2026-11-18' },
+  { no: 'ASN-20261115-03', supplier_id: 'SUP-10088', material_name: '钛丝骨架组件', qty: 1500, lines: 1, lot_no: 'LOT-E-20261115', receipt_no: 'RCV-20261115-03', status: '已收货', eta: '2026-11-15' },
+  { no: 'ASN-20261110-04', supplier_id: 'SUP-10087', material_name: '硅胶密封圈 Φ22', qty: 800, lines: 1, lot_no: 'LOT-D-20261110', receipt_no: 'RCV-20261110-02', status: '已收货', eta: '2026-11-10' },
+  { no: 'ASN-20261209-05', supplier_id: 'SUP-10086', material_name: '硅胶包胶钛丝骨架', qty: 600, lines: 1, lot_no: 'LOT-F-20261209', receipt_no: '—', status: '在途', eta: '2026-12-11' }
+];
+
+var IQC_DOCS = [
+  {
+    no: 'IQC-20261120-001', lot_no: 'LOT-A-20261120', material_code: 'MAT-TI-SIL-001', material_name: '硅胶包胶钛丝骨架',
+    supplier_id: 'SUP-10086', purchase_org: '华南采购中心', qty: 1000, sample: 80, major: 2, critical: 0,
+    level: 'J', aql: '1.0', ac: 2, re: 3, conclusion: '接收（合格）', status: '已生效', inspector: '周敏', approver: '陈立',
+    unit_cost: 12.8, concession: '内部评审：无需折让，按正常价结算（内部字段）', createdAt: '2026-11-20 10:12', overdue: false
+  },
+  {
+    no: 'IQC-20261120-002', lot_no: 'LOT-B-20261120', material_code: 'MAT-TI-SIL-001', material_name: '硅胶包胶钛丝骨架',
+    supplier_id: 'SUP-10086', purchase_org: '华南采购中心', qty: 1000, sample: 80, major: 3, critical: 0,
+    level: 'J', aql: '1.0', ac: 2, re: 3, conclusion: '挑选（全检）', status: '已生效', inspector: '周敏', approver: '陈立',
+    unit_cost: 12.8, concession: '内部评审：不接受折让，200 退货 + 800 全检挑选（内部字段）', createdAt: '2026-11-20 13:40', overdue: false
+  },
+  {
+    no: 'IQC-20261118-003', lot_no: 'LOT-C-20261118', material_code: 'MAT-TI-SIL-001', material_name: '硅胶包胶钛丝骨架',
+    supplier_id: 'SUP-10086', purchase_org: '华南采购中心', qty: 1200, sample: 80, major: 5, critical: 0,
+    level: 'J', aql: '1.0', ac: 2, re: 3, conclusion: '退货', status: '已生效', inspector: '李强', approver: '陈立',
+    unit_cost: 12.8, concession: '内部评审：整批退货，运费由供应商承担（内部字段）', createdAt: '2026-11-18 09:05', overdue: false
+  },
+  {
+    no: 'IQC-20261110-004', lot_no: 'LOT-D-20261110', material_code: 'MAT-SIL-RING-22', material_name: '硅胶密封圈 Φ22',
+    supplier_id: 'SUP-10087', purchase_org: '华东采购中心', qty: 800, sample: 80, major: 1, critical: 0,
+    level: 'J', aql: '1.0', ac: 2, re: 3, conclusion: '接收（合格）', status: '审批中', inspector: '李强', approver: '—',
+    unit_cost: 3.45, concession: '内部评审：按合格接收，无折让（内部字段）', createdAt: '2026-11-10 15:22', overdue: false
+  },
+  {
+    no: 'IQC-20261115-005', lot_no: 'LOT-E-20261115', material_code: 'MAT-TI-FRAME-02', material_name: '钛丝骨架组件',
+    supplier_id: 'SUP-10088', purchase_org: '华南采购中心', qty: 1500, sample: 125, major: 0, critical: 1,
+    level: 'K', aql: '0.65', ac: 2, re: 3, conclusion: '退货', status: '已生效', inspector: '张倩', approver: '陈立',
+    unit_cost: 21.6, concession: '内部评审：致命缺陷，整批退货并强制 SCAR（内部字段）', createdAt: '2026-11-15 11:08', overdue: false
+  },
+  {
+    no: 'IQC-20261110-006', lot_no: 'LOT-F-20261110', material_code: 'MAT-TI-SIL-001', material_name: '硅胶包胶钛丝骨架',
+    supplier_id: 'SUP-10086', purchase_org: '华南采购中心', qty: 600, sample: 80, major: 3, critical: 0,
+    level: 'J', aql: '1.0', ac: 2, re: 3, conclusion: '让步接收（MRB 评审）', status: '复验中', inspector: '周敏', approver: '陈立',
+    unit_cost: 12.8, concession: '内部评审：让步接收，按 8% 折让（内部字段）', createdAt: '2026-11-10 16:45', overdue: true
+  },
+  {
+    no: 'IQC-20261209-007', lot_no: 'LOT-F-20261209', material_code: 'MAT-TI-SIL-001', material_name: '硅胶包胶钛丝骨架',
+    supplier_id: 'SUP-10086', purchase_org: '华南采购中心', qty: 600, sample: 80, major: 0, critical: 0,
+    level: 'J', aql: '1.0', ac: 2, re: 3, conclusion: '待判定', status: '草稿', inspector: '周敏', approver: '—',
+    unit_cost: 12.8, concession: '内部评审：待判定（内部字段）', createdAt: '2026-12-09 09:30', overdue: false
+  }
+];
+
+var DISPOSAL_DOCS = [
+  {
+    no: 'DSP-20261120-001', iqc_doc_no: 'IQC-20261120-002', lot_no: 'LOT-B-20261120', supplier_id: 'SUP-10086',
+    material_name: '硅胶包胶钛丝骨架', defect_qty: 1000, plan: '200 件退货 + 800 件挑选（全检）', status: '执行中',
+    moves: [{ wh: '冻结隔离仓', delta: -900 }, { wh: '退货待出仓', delta: 200 }, { wh: '合格可用仓', delta: 700 }],
+    createdAt: '2026-11-20 17:10', remark: '剩余 100 件留冻结隔离仓待复验（第 9 步放行），满足 R-08c：已过账 900 + 待复验 100 = 1,000；异常单独立闭环，不改写已生效 IQC 原数据'
+  },
+  {
+    no: 'DSP-20261120-002', iqc_doc_no: 'IQC-20261118-003', lot_no: 'LOT-C-20261118', supplier_id: 'SUP-10086',
+    material_name: '硅胶包胶钛丝骨架', defect_qty: 1200, plan: '1,200 件整批退货', status: '已生效',
+    moves: [{ wh: '冻结隔离仓', delta: -1200 }, { wh: '退货待出仓', delta: 1200 }],
+    createdAt: '2026-11-18 14:20', remark: '批次拒收强制关联 SCAR-20261118-004'
+  },
+  {
+    no: 'DSP-20261115-003', iqc_doc_no: 'IQC-20261115-005', lot_no: 'LOT-E-20261115', supplier_id: 'SUP-10088',
+    material_name: '钛丝骨架组件', defect_qty: 1500, plan: '1,500 件整批退货', status: '已完成',
+    moves: [{ wh: '冻结隔离仓', delta: -1500 }, { wh: '退货待出仓', delta: 1500 }],
+    createdAt: '2026-11-15 13:30', remark: '致命缺陷 CR=1（R-04）'
+  },
+  {
+    no: 'DSP-20261110-004', iqc_doc_no: 'IQC-20261110-006', lot_no: 'LOT-F-20261110', supplier_id: 'SUP-10086',
+    material_name: '硅胶包胶钛丝骨架', defect_qty: 900, plan: '900 件让步接收（MRB 评审）', status: '草稿',
+    moves: [{ wh: '冻结隔离仓', delta: -900 }, { wh: '合格可用仓', delta: 900 }],
+    createdAt: '2026-11-11 09:00', remark: '待 MRB 审批生效'
+  }
+];
+
+var SCAR_DOCS = [
+  {
+    id: 'SCAR-20261120-001', supplier_id: 'SUP-10086', lot_no: 'LOT-B-20261120', iqc_doc_no: 'IQC-20261120-002',
+    material_name: '硅胶包胶钛丝骨架', defect_qty: 1000, defect_desc: '主要缺陷 3 件（Re=3），包胶层气泡/缺胶',
+    stage: 0, overdue: true, createdAt: '2026-11-21 09:20', closedAt: '',
+    unit_cost: 12.8, concession: '内部折让意见：不接受折让，全部退货+挑选（内部字段）',
+    d: emptyD(), rejectReason: '',
+    history: [{ time: '2026-11-21 09:20', by: 'SQE 质量工程师', text: '批次拒收自动触发 SCAR（R-10），待供应商提交 D1–D3（SLA 24–48h）' }]
+  },
+  {
+    id: 'SCAR-20261118-004', supplier_id: 'SUP-10086', lot_no: 'LOT-C-20261118', iqc_doc_no: 'IQC-20261118-003',
+    material_name: '硅胶包胶钛丝骨架', defect_qty: 1200, defect_desc: '主要缺陷 5 件，包胶厚度超上限 0.32mm',
+    stage: 2, overdue: false, createdAt: '2026-11-18 15:02', closedAt: '',
+    unit_cost: 12.8, concession: '内部折让意见：整批退货，运费供应商承担（内部字段）',
+    d: buildD({
+      d1: '组长：供应商质量经理王工；成员：工艺工程师、模具工程师、IQC 主管；职责：原因分析/对策实施/效果验证',
+      d2: 'LOT-C-20261118 共 1,200 件，抽检 80 件发现 5 件包胶层厚度 0.31–0.32mm（上限 0.30mm），发生工位：包胶模压 3 号机，时间 2026-11-17 夜班',
+      d3: '已冻结厂内库存 1,200 件并全检；在途 0 件；通知客户暂缓上线，围堵措施 2026-11-18 18:00 生效',
+      d4_root: '', d4_escape: '', d5: '', d6: '', d7: '', d8: ''
+    }), rejectReason: '',
+    history: [
+      { time: '2026-11-18 15:02', by: 'SQE 质量工程师', text: '创建 SCAR，要求 48h 内提交 D1–D3' },
+      { time: '2026-11-19 10:11', by: '外部供应商质量接口人', text: '提交 D1–D3，进入 D1-D3待审' },
+      { time: '2026-11-19 16:40', by: 'SQE 质量工程师', text: 'D1–D3 审核通过，进入 D4-D5待提交（7 天内提交永久对策）' }
+    ]
+  },
+  {
+    id: 'SCAR-20261115-002', supplier_id: 'SUP-10088', lot_no: 'LOT-E-20261115', iqc_doc_no: 'IQC-20261115-005',
+    material_name: '钛丝骨架组件', defect_qty: 1500, defect_desc: '致命缺陷 CR=1（钛丝断裂），见 1 即拒',
+    stage: 5, overdue: false, createdAt: '2026-11-15 14:00', closedAt: '',
+    unit_cost: 21.6, concession: '内部折让意见：致命缺陷不接受折让（内部字段）',
+    d: buildD({
+      d1: '组长：质量总监赵工；成员：焊接工艺、设备、检验；职责：根因定位与对策验证',
+      d2: 'LOT-E-20261115 共 1,500 件，抽检 125 件发现 1 件钛丝断裂（CR），断口位于焊点热影响区',
+      d3: '整批冻结 1,500 件并 100% 超声检测；在途 0；客户处 0，2026-11-15 20:00 生效',
+      d4_root: '焊接电流参数漂移 12%（设备电容老化），热影响区晶粒粗大导致钛丝脆断',
+      d4_escape: '首件检验仅做外观目检，未按 SIP-07 执行拉伸抽检，断裂件流出至装配工位',
+      d5: '更换焊接电容并加装电流闭环监控；SIP-07 增加每 2 小时拉伸抽检 3 件；责任人：设备部；完成 2026-11-25',
+      d6: '连续 5 批共 6,000 件验证，拉伸强度 1,050–1,120MPa（≥980MPa），无断裂',
+      d7: '更新 PFMEA（焊接失效 RPN 由 168 降至 56）、控制计划与 SIP-07，纳入新员工上岗考核',
+      d8: '小组总结：设备参数监控缺失是系统性风险；标准化文件 WI-WELD-07 Rev.C；感谢客户 SQE 支持'
+    }), rejectReason: '',
+    history: [
+      { time: '2026-11-15 14:00', by: 'SQE 质量工程师', text: '致命缺陷触发 SCAR（R-04）' },
+      { time: '2026-11-16 09:30', by: '外部供应商质量接口人', text: '提交 D1–D3' },
+      { time: '2026-11-16 15:00', by: 'SQE 质量工程师', text: 'D1–D3 通过' },
+      { time: '2026-11-20 11:20', by: '外部供应商质量接口人', text: '提交 D4–D5' },
+      { time: '2026-11-21 10:00', by: 'SQE 质量工程师', text: 'D4–D5 通过' },
+      { time: '2026-11-27 16:30', by: '外部供应商质量接口人', text: '提交 D6–D8，进入待SQE验收' }
+    ]
+  },
+  {
+    id: 'SCAR-20261110-003', supplier_id: 'SUP-10086', lot_no: 'LOT-F-20261110', iqc_doc_no: 'IQC-20261110-006',
+    material_name: '硅胶包胶钛丝骨架', defect_qty: 900, defect_desc: '让步接收批次的外观色差，复验跟踪',
+    stage: 6, overdue: false, createdAt: '2026-11-11 10:00', closedAt: '2026-12-01 17:20',
+    unit_cost: 12.8, concession: '内部折让意见：按 8% 折让结算（内部字段）',
+    d: buildD({
+      d1: '组长：供应商质量经理王工；成员：配色工程师、IQC；职责：色差根因与标准统一',
+      d2: 'LOT-F-20261110 共 900 件，色差 ΔE 2.1（标准 ≤1.5），集中在 11-09 换色后首模',
+      d3: '冻结 900 件并全检分选，合格 900 件让步接收，2026-11-11 生效',
+      d4_root: '换色清机不彻底，残料混入导致颜料比例偏差 0.3%',
+      d4_escape: '换色后首件仅比对色板目视，未用分光测色仪测 ΔE，首模件流出',
+      d5: '换色清机增加 3 模废料排放并强制分光测色 ΔE≤1.2 才放行；责任人：配色组；完成 2026-11-20',
+      d6: '连续 10 批次 ΔE 0.6–1.1，验证通过',
+      d7: '更新换色作业指导书 WI-COLOR-03 与控制计划，纳入首件确认清单',
+      d8: '标准化完成，SCAR 关闭；经验教训纳入供应商月度质量例会'
+    }), rejectReason: '',
+    history: [
+      { time: '2026-11-11 10:00', by: 'SQE 质量工程师', text: '手工发起 SCAR（MRB 让步批次跟踪），经 SQE 审批' },
+      { time: '2026-11-28 15:40', by: '外部供应商质量接口人', text: '提交 D6–D8' },
+      { time: '2026-12-01 17:20', by: 'SQE 质量工程师', text: '验收结案，D1–D8 归档' }
+    ]
+  }
+];
+
+/* ------------------------------ 全局状态 ------------------------------ */
+var state = {
+  viewKey: 'internal',
+  role: 'SQE 质量工程师',
+  menu: 'dashboard',
+  currentSupplierId: 'SUP-10086',
+  calc: { batch: '1000', major: '2', critical: '0', aql: '1.0', material: 'MAT-TI-SIL-001' },
+  transfer: { mode: 'normal', rejectsNormal: 0, streakTightened: 0, rejectsTightened: 0, total: 0, history: [] },
+  inv: { step: 1 },
+  drawer: { open: false, type: '', id: '', draft: {}, rejectReason: '', rejecting: false, inlineError: '', apiLog: [] },
+  modal: null,
+  audit: [
+    { time: '2026-12-10 09:12:40', actor: 'SQE 质量工程师', action: '审批通过 IQC 来料检验单', target: 'IQC-20261120-001', result: '允许', rule: 'R-03', note: '主要缺陷 2 ≤ Ac=2，自动判接收' },
+    { time: '2026-12-10 09:30:05', actor: 'SQE 质量工程师', action: '生成 SCAR/8D 整改单', target: 'SCAR-20261120-001', result: '允许', rule: 'R-10', note: '批次拒收强制关联 SCAR' },
+    { time: '2026-12-10 10:02:18', actor: '外部供应商质量接口人', action: '查询其他供应商批次', target: 'supplier_id=SUP-10088', result: '403 拦截', rule: 'R-12', note: '外部单供应商强隔离，越权请求已记审计' },
+    { time: '2026-12-10 10:15:44', actor: '外部供应商质量接口人', action: '提交 D6–D8', target: 'SCAR-20261115-002', result: '允许', rule: 'R-11', note: 'D4 流出因已填写，校验通过' }
+  ],
+  selfChecks: []
+};
+
+/* ------------------------------ 通用工具 ------------------------------ */
+function esc(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function fmt(n) {
+  var num = Number(n);
+  if (!isFinite(num)) return String(n);
+  return num.toLocaleString('zh-CN');
+}
+
+function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+function nowStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+}
+
+function stamp() {
+  var d = new Date();
+  return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+}
+
+function supplierName(id) {
+  var s = SUPPLIERS[id];
+  return s ? s.name : id;
+}
+
+/* 权限唯一判定入口：所有菜单 / 字段 / 按钮都走这里 */
+function hasPerm(perm) {
+  if (!perm) return true;
+  var list = ROLE_PERMISSIONS[state.role];
+  return !!list && list.indexOf(perm) !== -1;
+}
+
+function hasAnyPerm(perms) {
+  for (var i = 0; i < perms.length; i++) { if (hasPerm(perms[i])) return true; }
+  return false;
+}
+
+function tagClass(text) {
+  var s = String(text);
+  if (/403|拦截|驳回|拒收|暂停|冻结|退货|超期/.test(s)) return 'red';
+  if (/已生效|结案|接收（合格）|已完成|通过/.test(s)) return 'green';
+  if (/审批中|待审|检验中|复验中|检验中/.test(s)) return 'blue';
+  if (/草稿|待供应商提交|待提交|待判定/.test(s)) return 'gray';
+  if (/超期升级/.test(s)) return 'orange';
+  if (/挑选|让步/.test(s)) return 'purple';
+  return 'blue';
+}
+
+function tag(text, cls) {
+  return '<span class="tag ' + (cls || tagClass(text)) + '"><i class="dot"></i>' + esc(text) + '</span>';
+}
+
+function sumQ(q) {
+  return Number(q.pending) + Number(q.available) + Number(q.frozen) + Number(q.ret);
+}
+
+function getScar(id) {
+  for (var i = 0; i < SCAR_DOCS.length; i++) { if (SCAR_DOCS[i].id === id) return SCAR_DOCS[i]; }
+  return null;
+}
+
+function getIqc(no) {
+  for (var i = 0; i < IQC_DOCS.length; i++) { if (IQC_DOCS[i].no === no) return IQC_DOCS[i]; }
+  return null;
+}
+
+function visibleBySupplier(list) {
+  if (!hasPerm('data:supplier-isolated')) return list.slice();
+  return list.filter(function (x) { return x.supplier_id === state.currentSupplierId; });
+}
+
+function emptyD() {
+  var d = {};
+  D_SECTIONS.forEach(function (s) { d[s.key] = ''; });
+  return d;
+}
+
+function buildD(obj) {
+  var d = emptyD();
+  Object.keys(obj || {}).forEach(function (k) { d[k] = obj[k]; });
+  return d;
+}
+
+/* ============================================================================
+ * 抽样判定引擎（GB/T 2828.1-2012 一般检验水平 II · 契约第 6 节）
+ * ========================================================================== */
+function resolveSample(batchQty, aqlKey) {
+  var batch = Number(batchQty);
+  var out = { status: 'ok', code: '', n: 0, ac: null, re: null, messages: [], rule: '' };
+
+  if (!isFinite(batch) || batch <= 0) {
+    out.status = 'invalid';
+    out.rule = 'R-01';
+    out.messages.push('请输入有效的批量（正整数，单位：件）。');
+    return out;
+  }
+
+  var code = '';
+  if (batch >= 501 && batch <= 1200) code = 'J';
+  else if (batch >= 1201 && batch <= 3200) code = 'K';
+
+  if (!code) {
+    out.status = 'out_of_table';
+    out.rule = 'R-01';
+    out.messages.push('批量 ' + fmt(batch) + ' 不在 V1.0 参数表（501–1,200 → 字码 J；1,201–3,200 → 字码 K），阻断提交，须由 SQE 维护参数。');
+    return out;
+  }
+
+  var row = AQL_TABLE[code];
+  out.code = code;
+  out.n = row.n;
+
+  var cfg = row.aql[aqlKey];
+  if (!cfg) {
+    out.status = 'not_configured';
+    out.rule = 'R-05';
+    out.messages.push('参数未配置，需 SQE 维护：字码 ' + code + ' + AQL ' + aqlKey + ' 未在 V1.0 锁定 Ac/Re，不得自动判定、不得提交。');
+    return out;
+  }
+
+  out.ac = cfg.ac;
+  out.re = cfg.re;
+  return out;
+}
+
+function judgeCalc() {
+  var batch = Number(state.calc.batch);
+  var major = Number(state.calc.major);
+  var critical = Number(state.calc.critical);
+  var aql = state.calc.aql;
+  var base = resolveSample(batch, aql);
+
+  var out = {
+    batch: batch, major: major, critical: critical, aql: aql,
+    status: base.status, code: base.code, n: base.n, ac: base.ac, re: base.re,
+    messages: base.messages.slice(), verdict: 'blocked', verdictText: '不可判定', reason: '', rule: base.rule
+  };
+
+  if (base.status !== 'ok') return out;
+
+  if (!isFinite(major) || major < 0 || !isFinite(critical) || critical < 0) {
+    out.messages.push('主要缺陷数 / 致命缺陷数须为 ≥0 的整数。');
+    return out;
+  }
+
+  if (major + critical > base.n) {
+    out.status = 'invalid';
+    out.rule = 'R-02';
+    out.messages.push('缺陷数合计 ' + (major + critical) + ' 超过抽样数 n=' + base.n + '，请核对检验记录。');
+    return out;
+  }
+
+  if (critical >= 1) {
+    out.verdict = 'reject';
+    out.verdictText = '拒收';
+    out.rule = 'R-04';
+    out.reason = '致命缺陷 CR=' + critical + ' ≥ 1（CR AQL=0），见 1 即拒；结论自动锁定为拒收并强制关联 SCAR/8D。';
+  } else if (major >= base.re) {
+    out.verdict = 'reject';
+    out.verdictText = '拒收';
+    out.rule = 'R-03';
+    out.reason = '主要缺陷 ' + major + ' ≥ Re=' + base.re + '，自动锁定为拒收，人工不可改。';
+  } else if (major <= base.ac) {
+    out.verdict = 'accept';
+    out.verdictText = '接收（合格）';
+    out.rule = 'R-03';
+    out.reason = '主要缺陷 ' + major + ' ≤ Ac=' + base.ac + '，判定接收（合格）。';
+  } else {
+    out.verdict = 'review';
+    out.verdictText = '临界待复判';
+    out.rule = 'R-03';
+    out.reason = '主要缺陷介于 Ac 与 Re 之间，Ac/Re 未锁定为相邻整数，需 SQE 复判。';
+  }
+  return out;
+}
+
+/* ============================================================================
+ * 检验转移规则（正常 / 加严 / 暂停）
+ * ========================================================================== */
+function transferModeLabel(mode) {
+  if (mode === 'tightened') return '加严检验';
+  if (mode === 'paused') return '暂停检验';
+  return '正常检验';
+}
+
+function transferModeClass(mode) {
+  if (mode === 'tightened') return 'tightened';
+  if (mode === 'paused') return 'paused';
+  return 'normal';
+}
+
+function recordInspection(kind) {
+  if (!hasPerm('iqc:create')) { denyPerm('iqc:create', '登记检验记录'); return; }
+  var t = state.transfer;
+  if (t.mode === 'paused') {
+    toast('暂停检验中：冻结收货，须 SQE 审批解冻后才能继续登记', 'warn');
+    return;
+  }
+  var accepted = kind !== 'reject';
+  t.total += 1;
+  var changed = '';
+
+  if (t.mode === 'normal') {
+    if (!accepted) {
+      t.rejectsNormal += 1;
+      if (t.rejectsNormal >= 2) {
+        t.mode = 'tightened';
+        t.streakTightened = 0;
+        t.rejectsTightened = 0;
+        t.rejectsNormal = 0;
+        changed = '2 批拒收 → 转加严检验';
+      }
+    }
+  } else if (t.mode === 'tightened') {
+    if (accepted) {
+      t.streakTightened += 1;
+      if (t.streakTightened >= 5) {
+        t.mode = 'normal';
+        t.rejectsNormal = 0;
+        t.streakTightened = 0;
+        t.rejectsTightened = 0;
+        changed = '加严连续 5 批接收 → 恢复正常检验';
+      }
+    } else {
+      t.rejectsTightened += 1;
+      t.streakTightened = 0;
+      if (t.rejectsTightened >= 5) {
+        t.mode = 'paused';
+        changed = '加严累计 5 批拒收 → 暂停检验';
+      }
+    }
+  }
+
+  t.history.unshift({ seq: t.total, accepted: accepted, mode: t.mode, changed: changed, time: nowStr().slice(11) });
+  if (t.history.length > 12) t.history.pop();
+
+  logAudit('登记检验批次', '第 ' + t.total + ' 批 · ' + (accepted ? '接收' : '拒收'), '允许', '契约第 6 节', changed || ('状态保持：' + transferModeLabel(t.mode)));
+  toast('已登记：' + (accepted ? '接收' : '拒收') + (changed ? ' · ' + changed : ' · 当前 ' + transferModeLabel(t.mode)), changed ? 'warn' : 'success');
+  render();
+}
+
+function unfreezeInspection() {
+  if (!hasPerm('iqc:approve')) { denyPerm('iqc:approve', '审批解冻'); return; }
+  var t = state.transfer;
+  if (t.mode !== 'paused') { toast('当前不是暂停状态，无需解冻', 'warn'); return; }
+  t.mode = 'normal';
+  t.rejectsNormal = 0;
+  t.streakTightened = 0;
+  t.rejectsTightened = 0;
+  logAudit('审批解冻（暂停 → 正常）', '检验转移状态', '允许', 'iqc:approve', 'SQE 审批解冻，恢复收货与检验');
+  toast('已解冻：检验状态恢复为正常检验', 'success');
+  render();
+}
+
+/* ============================================================================
+ * 2,000 件库存推演
+ * ========================================================================== */
+function nextStep() {
+  if (!hasPerm('stock:adjust')) { denyPerm('stock:adjust', '推进库存推演'); return; }
+  if (state.inv.step >= 10) { toast('已到第 10 步（SQE 验收结案），可点击“重置”重新推演', 'warn'); return; }
+  state.inv.step += 1;
+  var s = INV_STEPS[state.inv.step];
+  logAudit('库存推演 · 第 ' + s.n + ' 步', s.title, '允许', 'stock:adjust', '四仓合计 ' + fmt(sumQ(s.q)) + ' = 2,000');
+  toast('第 ' + s.n + ' 步：' + s.title + '（合计 ' + fmt(sumQ(s.q)) + ' ✅）', 'success');
+  render();
+}
+
+function prevStep() {
+  if (!hasPerm('stock:adjust')) { denyPerm('stock:adjust', '回退库存推演'); return; }
+  if (state.inv.step <= 1) { toast('已到第 1 步（2,000 件入待检仓）', 'warn'); return; }
+  state.inv.step -= 1;
+  var s = INV_STEPS[state.inv.step];
+  logAudit('库存推演 · 回退第 ' + s.n + ' 步', s.title, '允许', 'stock:adjust', '四仓合计 ' + fmt(sumQ(s.q)) + ' = 2,000');
+  render();
+}
+
+function resetInv() {
+  if (!hasPerm('stock:adjust')) { denyPerm('stock:adjust', '重置库存推演'); return; }
+  state.inv.step = 1;
+  logAudit('重置库存推演', '第 1 步（2,000 件待检）', '允许', 'stock:adjust', '边界回到收货确认后，合计 2,000');
+  toast('已重置：第 1 步，批次 A/B 各 1,000 件全部进入待检仓', 'info');
+  render();
+}
+
+function gotoStep(n) {
+  if (!hasPerm('stock:adjust')) { denyPerm('stock:adjust', '跳转库存推演步骤'); return; }
+  var target = Number(n);
+  if (!isFinite(target) || target < 1 || target > 10) return;
+  state.inv.step = target;
+  var s = INV_STEPS[target];
+  toast('已跳转：第 ' + s.n + ' 步 · ' + s.title + '（合计 ' + fmt(sumQ(s.q)) + '）', 'info');
+  render();
+}
+
+/* ============================================================================
+ * D4 校验（R-11：流出因必填 + 禁止空泛“加强员工培训”）
+ * ========================================================================== */
+function normalizeText(s) {
+  return String(s || '').replace(/[\s\u3000，。、,.;；:：!！?？"'“”‘’（）()【】\[\]—\-_/\\]/g, '');
+}
+
+function isTrainingOnly(text) {
+  var t = normalizeText(text);
+  if (!t) return false;
+  if (t.indexOf('培训') === -1 && t.indexOf('教育') === -1) return false;
+  var residue = t.replace(/加强|增强|加大|提高|员工|操作工|作业员|全体|所有|人员|培训|教育|意识|质量|的|进行|要求|再|一次|部门|供应商|新|老|岗前|上岗|管理/g, '');
+  return residue.length <= 3;
+}
+
+function validateD4Fields(d) {
+  var errors = [];
+  var root = String(d.d4_root || '').trim();
+  var escapeReason = String(d.d4_escape || '').trim();
+
+  if (!root) {
+    errors.push('D4 根本原因未填写');
+  } else if (isTrainingOnly(root)) {
+    errors.push('R-11：D4 根本原因仅写“加强员工培训”等空泛措施，未给出可验证的技术/流程根因，必须驳回');
+  }
+
+  if (!escapeReason) {
+    errors.push('R-11：D4 未填写“流出因（为何未在厂内拦截）”，必须驳回');
+  } else if (normalizeText(escapeReason).length < 8) {
+    errors.push('R-11：D4“流出因”过于空泛（有效字符少于 8），需写明具体失效的检验工位 / SIP 条款 / 放行环节');
+  } else if (isTrainingOnly(escapeReason)) {
+    errors.push('R-11：D4“流出因”仅写“加强员工培训”，属无效流出因，必须驳回');
+  }
+
+  return errors;
+}
+
+/* ============================================================================
+ * 模拟服务端：所有写操作在“接口层”二次校验（前端拦截 + 后端拦截双保险）
+ * ========================================================================== */
+var API = {
+  scarSubmitStage: function (docId, stageIndex, payload) {
+    if (!hasPerm('scar:submit')) {
+      return { ok: false, http: 403, code: 'FORBIDDEN', message: '服务端拒绝：缺少 scar:submit 权限（R-12）' };
+    }
+    var d = getScar(docId);
+    if (!d) return { ok: false, http: 404, code: 'NOT_FOUND', message: '单据不存在' };
+    if (d.stage !== stageIndex) {
+      return { ok: false, http: 409, code: 'STATE_CONFLICT', message: '单据阶段已变更，请刷新后重试' };
+    }
+    var stage = SCAR_STAGES[stageIndex];
+    if (!stage || stage.owner !== 'supplier') {
+      return { ok: false, http: 409, code: 'STATE_CONFLICT', message: '当前阶段不由供应商提交' };
+    }
+    var missing = [];
+    stage.fill.forEach(function (k) {
+      if (!String(payload[k] || '').trim()) missing.push(FIELD_LABEL[k] || k);
+    });
+    if (missing.length) {
+      return { ok: false, http: 422, code: 'R-02', message: '服务端校验失败：必填字段为空 → ' + missing.join('、') };
+    }
+    if (stageIndex === 2) {
+      var errs = validateD4Fields(payload);
+      if (errs.length) {
+        return { ok: false, http: 422, code: 'R-11', message: '服务端拦截（R-11）：' + errs[0], details: errs };
+      }
+    }
+    return { ok: true, http: 200, code: 'OK', message: '服务端校验通过，允许流转至下一阶段' };
+  },
+
+  scarReview: function (docId, perm, reason) {
+    if (!hasPerm(perm)) {
+      return { ok: false, http: 403, code: 'FORBIDDEN', message: '服务端拒绝：缺少 ' + perm + ' 权限（R-12）' };
+    }
+    var d = getScar(docId);
+    if (!d) return { ok: false, http: 404, code: 'NOT_FOUND', message: '单据不存在' };
+    var stage = SCAR_STAGES[d.stage];
+    if (!stage) return { ok: false, http: 409, code: 'STATE_CONFLICT', message: '阶段异常' };
+
+    if (perm === 'scar:close') {
+      if (d.stage !== 5) return { ok: false, http: 409, code: 'STATE_CONFLICT', message: '仅“待SQE验收”阶段可结案' };
+      var miss = [];
+      D_SECTIONS.forEach(function (s) { if (!String(d.d[s.key] || '').trim()) miss.push(s.no + ' ' + s.label); });
+      if (miss.length) return { ok: false, http: 422, code: 'R-10', message: 'D1–D8 未填写完整，禁止结案：' + miss.join('、') };
+      return { ok: true, http: 200, code: 'OK', message: '服务端校验通过，允许结案' };
+    }
+
+    if (perm === 'scar:verify') {
+      if (stage.owner !== 'sqe' || d.stage === 5) {
+        return { ok: false, http: 409, code: 'STATE_CONFLICT', message: '当前阶段不是 D1–D5 审核环节' };
+      }
+      return { ok: true, http: 200, code: 'OK', message: '服务端校验通过，审核生效' };
+    }
+
+    if (perm === 'scar:reject') {
+      if (stage.owner !== 'sqe') return { ok: false, http: 409, code: 'STATE_CONFLICT', message: '当前阶段不可驳回' };
+      if (String(reason || '').trim().length < 5) {
+        return { ok: false, http: 422, code: 'R-11', message: '驳回原因必填（不少于 5 个字）' };
+      }
+      return { ok: true, http: 200, code: 'OK', message: '服务端校验通过，驳回生效' };
+    }
+
+    return { ok: false, http: 400, code: 'BAD_REQUEST', message: '未知审核动作' };
+  }
+};
+
+/* ============================================================================
+ * 审计 / 提示 / 抽屉 / 弹窗 通用能力
+ * ========================================================================== */
+function logAudit(action, target, result, rule, note) {
+  state.audit.unshift({
+    time: nowStr(), actor: state.role, action: action, target: target,
+    result: result || '允许', rule: rule || '-', note: note || ''
+  });
+  if (state.audit.length > 80) state.audit.pop();
+}
+
+function toast(message, type) {
+  var root = document.getElementById('toastRoot');
+  if (!root) return;
+  var el = document.createElement('div');
+  el.className = 'toast ' + (type || 'info');
+  el.innerHTML = '<span class="toast-dot"></span><span>' + esc(message) + '</span>';
+  root.appendChild(el);
+  window.setTimeout(function () {
+    el.className += ' out';
+    window.setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 260);
+  }, 3400);
+}
+
+function denyPerm(perm, label) {
+  logAudit('越权操作被拦截', label || perm, '403 拦截', 'R-12', '缺少权限点 ' + perm + '，接口返回 403 并写入审计日志');
+  toast('权限不足：缺少 ' + perm + '，已按 R-12 记录审计', 'danger');
+  render();
+}
+
+function permBtn(text, perm, act, arg, cls, small) {
+  var classes = 'btn ' + (cls || '') + (small ? ' small' : '');
+  if (!hasPerm(perm)) {
+    return '<button type="button" class="' + classes + ' locked" data-act="denyPerm" data-arg="' + esc(perm) + '" data-arg2="' + esc(text) + '" title="无权限：需 ' + esc(perm) + '（R-12 越权将返回 403）">🔒 ' + esc(text) + '</button>';
+  }
+  return '<button type="button" class="' + classes + '" data-act="' + act + '" data-arg="' + esc(arg || '') + '">' + esc(text) + '</button>';
+}
+
+function setView(key) {
+  if (state.viewKey === key) return;
+  var target = null;
+  for (var i = 0; i < VIEW_ROLES.length; i++) { if (VIEW_ROLES[i].key === key) { target = VIEW_ROLES[i]; break; } }
+  if (!target) return;
+
+  var prevRole = state.role;
+  state.viewKey = target.key;
+  state.role = target.role;
+  state.drawer = { open: false, type: '', id: '', draft: {}, rejectReason: '', rejecting: false, inlineError: '', apiLog: [] };
+  state.modal = null;
+
+  var cur = null;
+  for (var j = 0; j < MENUS.length; j++) { if (MENUS[j].id === state.menu) { cur = MENUS[j]; break; } }
+  if (cur && cur.perm && !hasPerm(cur.perm)) state.menu = 'dashboard';
+
+  logAudit('切换视角', prevRole + ' → ' + state.role, '允许', '-', '数据范围：' + ROLE_META[state.role].scope);
+  if (hasPerm('data:supplier-isolated')) {
+    logAudit('数据域收敛', 'supplier_id = ' + state.currentSupplierId, '允许（强隔离）', 'R-12', '仅本供应商数据可见；其他供应商记录的查询一律 403');
+  }
+  toast('已切换：' + target.label + '（数据范围：' + ROLE_META[state.role].scope + '）', 'info');
+  render({ keepScroll: false });
+}
+
+function navigate(menuId) {
+  var item = null;
+  for (var i = 0; i < MENUS.length; i++) { if (MENUS[i].id === menuId) { item = MENUS[i]; break; } }
+  if (!item) return;
+  if (item.perm && !hasPerm(item.perm)) {
+    denyPerm(item.perm, item.label);
+    return;
+  }
+  state.menu = item.id;
+  state.drawer = { open: false, type: '', id: '', draft: {}, rejectReason: '', rejecting: false, inlineError: '', apiLog: [] };
+  state.modal = null;
+  render({ keepScroll: false });
+}
+
+function openPermModal() {
+  state.modal = { type: 'perms' };
+  render();
+}
+
+function closeModal() {
+  state.modal = null;
+  render();
+}
+
+function openScar(id) {
+  var d = getScar(id);
+  if (!d) return;
+  if (hasPerm('data:supplier-isolated') && d.supplier_id !== state.currentSupplierId) {
+    logAudit('越权查询 SCAR', id, '403 拦截', 'R-12', '供应商 ' + state.currentSupplierId + ' 尝试访问 ' + d.supplier_id);
+    toast('403：外部供应商只能访问本供应商数据（R-12）', 'danger');
+    render();
+    return;
+  }
+  state.drawer = {
+    open: true, type: 'scar', id: id, draft: buildD(d.d),
+    rejectReason: '', rejecting: false, inlineError: '', apiLog: []
+  };
+  render();
+}
+
+function openIqc(no) {
+  var d = getIqc(no);
+  if (!d) return;
+  if (hasPerm('data:supplier-isolated') && d.supplier_id !== state.currentSupplierId) {
+    logAudit('越权查询 IQC', no, '403 拦截', 'R-12', '供应商 ' + state.currentSupplierId + ' 尝试访问 ' + d.supplier_id);
+    toast('403：外部供应商只能访问本供应商数据（R-12）', 'danger');
+    render();
+    return;
+  }
+  state.drawer = { open: true, type: 'iqc', id: no, draft: {}, rejectReason: '', rejecting: false, inlineError: '', apiLog: [] };
+  render();
+}
+
+function closeDrawer() {
+  state.drawer = { open: false, type: '', id: '', draft: {}, rejectReason: '', rejecting: false, inlineError: '', apiLog: [] };
+  render();
+}
+
+function currentScar() {
+  return getScar(state.drawer.id);
+}
+
+function pushScarHistory(d, text, by) {
+  d.history.unshift({ time: nowStr(), by: by || state.role, text: text });
+}
+
+/* ---------------------------- SCAR 提交 / 审核 ---------------------------- */
+function submitScarStage() {
+  var d = currentScar();
+  if (!d) return;
+  var stage = SCAR_STAGES[d.stage];
+  var draft = state.drawer.draft;
+  var errors = [];
+
+  if (!hasPerm('scar:submit')) {
+    errors.push('当前角色无 scar:submit 权限，不能提交 8D 内容（R-12）');
+  } else if (!stage || stage.owner !== 'supplier') {
+    errors.push('当前阶段不是供应商提交环节');
+  } else {
+    stage.fill.forEach(function (k) {
+      if (!String(draft[k] || '').trim()) errors.push('本阶段必填未完成：' + (FIELD_LABEL[k] || k));
+    });
+    if (d.stage === 2) errors = errors.concat(validateD4Fields(draft));
+  }
+
+  if (errors.length) {
+    state.drawer.inlineError = errors.join('；');
+    state.drawer.apiLog.unshift('POST /api/scar/' + d.id + '/stage/' + d.stage + ' → 前端拦截（未发出请求）');
+    logAudit('提交 8D 被前端拦截', d.id + ' · ' + (stage ? stage.name : ''), '前端拦截', d.stage === 2 ? 'R-11' : 'R-02', errors[0]);
+    toast('前端拦截：' + errors[0], 'danger');
+    render();
+    return;
+  }
+
+  var res = API.scarSubmitStage(d.id, d.stage, draft);
+  state.drawer.apiLog.unshift('POST /api/scar/' + d.id + '/stage/' + d.stage + ' → HTTP ' + res.http + ' ' + res.code + ' · ' + res.message);
+
+  if (!res.ok) {
+    state.drawer.inlineError = '服务端拦截：' + res.message;
+    logAudit('提交 8D 被服务端拦截', d.id, '服务端拦截', res.code || '-', res.message);
+    toast('服务端拦截：' + res.message, 'danger');
+    render();
+    return;
+  }
+
+  Object.keys(state.drawer.draft).forEach(function (k) { d.d[k] = state.drawer.draft[k]; });
+  d.stage += 1;
+  state.drawer.inlineError = '';
+  pushScarHistory(d, '供应商提交 ' + stage.submitLabel.replace('提交 ', '') + '，流转至 ' + SCAR_STAGES[d.stage].name, '外部供应商质量接口人');
+  logAudit('提交 8D 阶段', d.id + ' · ' + stage.name, '允许', 'R-11', '流转至 ' + SCAR_STAGES[d.stage].name);
+  toast('提交成功：' + stage.name + ' → ' + SCAR_STAGES[d.stage].name, 'success');
+  render();
+}
+
+function bypassSubmit() {
+  var d = currentScar();
+  if (!d) return;
+  var stage = SCAR_STAGES[d.stage];
+  var res = API.scarSubmitStage(d.id, d.stage, state.drawer.draft);
+  state.drawer.apiLog.unshift('POST /api/scar/' + d.id + '/stage/' + d.stage + '（绕过前端）→ HTTP ' + res.http + ' ' + res.code + ' · ' + res.message);
+  logAudit('绕过前端直调接口', d.id + ' · ' + (stage ? stage.name : ''), res.ok ? '允许' : res.http + ' 拦截', res.code || '-', res.message);
+
+  if (!res.ok) {
+    state.drawer.inlineError = '服务端拦截（' + res.http + ' ' + res.code + '）：' + res.message;
+    toast('服务端拦截：' + res.message, 'danger');
+    render();
+    return;
+  }
+
+  Object.keys(state.drawer.draft).forEach(function (k) { d.d[k] = state.drawer.draft[k]; });
+  d.stage += 1;
+  pushScarHistory(d, '提交 ' + stage.submitLabel.replace('提交 ', '') + '（接口直调），流转至 ' + SCAR_STAGES[d.stage].name, '外部供应商质量接口人');
+  toast('接口直调成功：' + SCAR_STAGES[d.stage].name, 'success');
+  render();
+}
+
+function approveStage() {
+  var d = currentScar();
+  if (!d) return;
+  var res = API.scarReview(d.id, 'scar:verify', '');
+  if (!res.ok) {
+    state.drawer.inlineError = res.message;
+    logAudit('审核 8D 失败', d.id, '拦截', res.code || '-', res.message);
+    toast('审核失败：' + res.message, 'danger');
+    render();
+    return;
+  }
+  d.stage += 1;
+  state.drawer.inlineError = '';
+  pushScarHistory(d, 'SQE 审核通过，流转至 ' + SCAR_STAGES[d.stage].name, state.role);
+  logAudit('审核通过 8D 阶段', d.id, '允许', 'scar:verify', '流转至 ' + SCAR_STAGES[d.stage].name);
+  toast('审核通过：进入 ' + SCAR_STAGES[d.stage].name, 'success');
+  render();
+}
+
+function toggleReject() {
+  state.drawer.rejecting = !state.drawer.rejecting;
+  if (!state.drawer.rejecting) state.drawer.rejectReason = '';
+  render();
+}
+
+function confirmReject() {
+  var d = currentScar();
+  if (!d) return;
+  var stage = SCAR_STAGES[d.stage];
+  var reason = String(state.drawer.rejectReason || '').trim();
+  var res = API.scarReview(d.id, 'scar:reject', reason);
+  if (!res.ok) {
+    state.drawer.inlineError = res.message;
+    toast('驳回失败：' + res.message, 'danger');
+    render();
+    return;
+  }
+  d.rejectReason = reason;
+  d.stage = stage.rejectTo;
+  state.drawer.rejecting = false;
+  state.drawer.inlineError = '';
+  pushScarHistory(d, 'SQE 驳回并打回至 ' + SCAR_STAGES[d.stage].name + '，原因：' + reason, state.role);
+  logAudit('驳回 8D 阶段', d.id, '允许', 'scar:reject', '打回至 ' + SCAR_STAGES[d.stage].name + '；原因：' + reason);
+  toast('已驳回并打回：' + SCAR_STAGES[d.stage].name, 'warn');
+  render();
+}
+
+function closeScarDoc() {
+  var d = currentScar();
+  if (!d) return;
+  var res = API.scarReview(d.id, 'scar:close', '');
+  if (!res.ok) {
+    state.drawer.inlineError = res.message;
+    logAudit('验收结案失败', d.id, '拦截', res.code || '-', res.message);
+    toast('结案失败：' + res.message, 'danger');
+    render();
+    return;
+  }
+  d.stage = 6;
+  d.closedAt = nowStr();
+  state.drawer.inlineError = '';
+  pushScarHistory(d, 'SQE 验收结案，D1–D8 归档（禁止物理删除）', state.role);
+  logAudit('验收结案', d.id, '允许', 'scar:close', 'D1–D8 完整，档案留痕，禁止物理删除（R-09）');
+  toast('已验收结案：' + d.id, 'success');
+  render();
+}
+
+/* ---------------------------- IQC 单据动作 ---------------------------- */
+function submitIqc(no) {
+  if (!hasPerm('iqc:submit')) { denyPerm('iqc:submit', '提交 IQC'); return; }
+  var d = getIqc(no);
+  if (!d) return;
+  if (d.status !== '草稿') { toast('仅“草稿”状态可提交审批', 'warn'); return; }
+  d.status = '审批中';
+  logAudit('提交 IQC 审批', no, '允许', 'iqc:submit', '草稿 → 审批中');
+  toast(no + ' 已提交审批', 'success');
+  render();
+}
+
+function approveIqc(no) {
+  if (!hasPerm('iqc:approve')) { denyPerm('iqc:approve', '审批 IQC'); return; }
+  var d = getIqc(no);
+  if (!d) return;
+  if (d.status !== '审批中') { toast('仅“审批中”单据可审批', 'warn'); return; }
+  var hasDisposal = false;
+  for (var i = 0; i < DISPOSAL_DOCS.length; i++) { if (DISPOSAL_DOCS[i].iqc_doc_no === no) { hasDisposal = true; break; } }
+  if (d.conclusion !== '接收（合格）' && !hasDisposal) {
+    logAudit('审批被 R-06 阻断', no, '拦截', 'R-06', '结论非接收（合格）但未生成不良品处理单');
+    toast('R-06 阻断：结论不是“接收（合格）”时必须先生成不良品处理单', 'danger');
+    render();
+    return;
+  }
+  d.status = '已生效';
+  d.approver = '陈立';
+  logAudit('审批通过 IQC 来料检验单', no, '允许', 'R-03', '结论：' + d.conclusion + '，主要缺陷 ' + d.major + ' / Ac=' + d.ac + ' / Re=' + d.re);
+  toast(no + ' 审批通过，已生效', 'success');
+  render();
+}
+
+function openRejectIqc(no) {
+  if (!hasPerm('iqc:reject')) { denyPerm('iqc:reject', '驳回 IQC'); return; }
+  state.modal = { type: 'rejectIqc', arg: no, reason: '' };
+  render();
+}
+
+function confirmRejectIqc() {
+  var no = state.modal ? state.modal.arg : '';
+  var reason = state.modal ? String(state.modal.reason || '').trim() : '';
+  if (reason.length < 5) { toast('驳回原因必填（不少于 5 个字）', 'danger'); return; }
+  var d = getIqc(no);
+  if (!d || d.status !== '审批中') { toast('单据状态已变更，请刷新', 'warn'); return; }
+  d.status = '草稿';
+  d.conclusion = '待判定';
+  state.modal = null;
+  logAudit('驳回 IQC 来料检验单', no, '允许', 'R-01', '带原因退回草稿：' + reason);
+  toast('已驳回：' + no + ' 退回草稿（带驳回原因重提）', 'warn');
+  render();
+}
+
+function withdrawIqc(no) {
+  if (!hasPerm('iqc:submit')) { denyPerm('iqc:submit', '撤回 IQC'); return; }
+  var d = getIqc(no);
+  if (!d || d.status !== '审批中') { toast('仅“审批中”单据可撤回', 'warn'); return; }
+  d.status = '草稿';
+  logAudit('撤回 IQC', no, '允许', 'iqc:submit', '审批中 → 撤回 → 草稿');
+  toast(no + ' 已撤回至草稿', 'info');
+  render();
+}
+
+function reinspectIqc(no) {
+  if (!hasPerm('iqc:reinspect')) { denyPerm('iqc:reinspect', '发起复验'); return; }
+  var d = getIqc(no);
+  if (!d || d.status !== '已生效') { toast('仅“已生效”单据可发起复验', 'warn'); return; }
+  d.status = '复验中';
+  logAudit('发起复验', no, '允许', 'iqc:reinspect', '已生效 → 复验中');
+  toast(no + ' 已进入复验中', 'info');
+  render();
+}
+
+function closeIqc(no) {
+  if (!hasPerm('iqc:approve')) { denyPerm('iqc:approve', '复验结案'); return; }
+  var d = getIqc(no);
+  if (!d || d.status !== '复验中') { toast('仅“复验中”单据可结案', 'warn'); return; }
+  d.status = '结案';
+  logAudit('复验通过结案', no, '允许', 'iqc:approve', '复验中 → 结案');
+  toast(no + ' 复验通过，已结案', 'success');
+  render();
+}
+
+/* ---------------------------- 不良品处理动作 ---------------------------- */
+function completeDisposal(no) {
+  if (!hasPerm('disposition:execute')) { denyPerm('disposition:execute', '完成不良品处理'); return; }
+  var d = null;
+  for (var i = 0; i < DISPOSAL_DOCS.length; i++) { if (DISPOSAL_DOCS[i].no === no) { d = DISPOSAL_DOCS[i]; break; } }
+  if (!d) return;
+  if (d.status !== '执行中') { toast('仅“执行中”单据可置为已完成', 'warn'); return; }
+  d.status = '已完成';
+  logAudit('不良品处理执行完成', no, '允许', 'disposition:execute', '执行中 → 已完成');
+  toast(no + ' 执行完成', 'success');
+  render();
+}
+
+function openReverse(no) {
+  if (!hasPerm('disposition:reaudit')) { denyPerm('disposition:reaudit', '反审核'); return; }
+  state.modal = { type: 'confirmReverse', arg: no };
+  render();
+}
+
+function confirmReverse() {
+  var no = state.modal ? state.modal.arg : '';
+  if (!hasPerm('disposition:reaudit')) { denyPerm('disposition:reaudit', '反审核'); return; }
+  var d = null;
+  for (var i = 0; i < DISPOSAL_DOCS.length; i++) { if (DISPOSAL_DOCS[i].no === no) { d = DISPOSAL_DOCS[i]; break; } }
+  if (!d) return;
+  d.status = '草稿（回滚）';
+  state.modal = null;
+  logAudit('反审核（库存回滚）', no, '允许', 'R-09', '库存同步回滚，单据留痕，禁止物理删除');
+  toast(no + ' 已反审核：库存回滚并留痕（禁止物理删除）', 'warn');
+  render();
+}
+
+/* ---------------------------- ASN / 收货动作 ---------------------------- */
+function confirmReceipt(no) {
+  if (!hasPerm('receipt:create')) { denyPerm('receipt:create', '确认收货'); return; }
+  var d = null;
+  for (var i = 0; i < ASN_DOCS.length; i++) { if (ASN_DOCS[i].no === no) { d = ASN_DOCS[i]; break; } }
+  if (!d) return;
+  if (d.status !== '在途') { toast('该 ASN 已收货', 'warn'); return; }
+  d.status = '已收货';
+  d.receipt_no = 'RCV-' + stamp() + '-01';
+  logAudit('确认收货', no + ' → ' + d.receipt_no, '允许', 'receipt:create', 'ASN 确认，明细层生成 lot_no 并绑定');
+  toast('已确认收货：' + d.receipt_no + '（lot_no 已在收货单明细层绑定）', 'success');
+  render();
+}
+
+function createAsn() {
+  if (!hasPerm('asn:create')) { denyPerm('asn:create', '新建 ASN'); return; }
+  var seq = ASN_DOCS.length + 1;
+  ASN_DOCS.unshift({
+    no: 'ASN-' + stamp() + '-0' + seq, supplier_id: state.currentSupplierId, material_name: '硅胶包胶钛丝骨架',
+    qty: 500, lines: 1, lot_no: '待收货生成', receipt_no: '—', status: '在途', eta: stamp().slice(0, 4) + '-' + stamp().slice(4, 6) + '-' + stamp().slice(6, 8)
+  });
+  logAudit('新建 ASN 送货通知单', 'ASN-' + stamp() + '-0' + seq, '允许', 'asn:create', '模拟新建，待仓库收货');
+  toast('已新建 ASN（模拟）：数量 500 件，待收货', 'success');
+  render();
+}
+
+/* ---------------------------- 导出（CSV，本地生成） ---------------------------- */
+function csvCell(v) {
+  return '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"';
+}
+
+function downloadCSV(name, rows) {
+  var csv = rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+  var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = name + '_' + stamp() + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+}
+
+function exportData(kind, no) {
+  if (!hasPerm('export:data')) { denyPerm('export:data', '导出数据'); return; }
+  var rows = [];
+  var name = 'sqm_export';
+
+  if (kind === 'iqc') {
+    name = 'iqc_list';
+    rows.push(['单据号', '批次号', '物料', '供应商', '批量', '抽样数', '主要缺陷', '致命缺陷', 'Ac', 'Re', '结论', '状态']);
+    visibleBySupplier(IQC_DOCS).forEach(function (d) {
+      rows.push([d.no, d.lot_no, d.material_name, supplierName(d.supplier_id), d.qty, d.sample, d.major, d.critical, d.ac, d.re, d.conclusion, d.status]);
+    });
+  } else if (kind === 'scar') {
+    name = 'scar_list';
+    rows.push(['SCAR 单号', '供应商', '批次号', '关联 IQC', '阶段', '严重度', '创建时间']);
+    visibleBySupplier(SCAR_DOCS).forEach(function (d) {
+      rows.push([d.id, supplierName(d.supplier_id), d.lot_no, d.iqc_doc_no, SCAR_STAGES[d.stage].name, d.overdue ? '超期升级' : '正常', d.createdAt]);
+    });
+  } else if (kind === 'disposal') {
+    name = 'disposal_list';
+    rows.push(['单据号', '关联 IQC', '批次号', '供应商', '不良数量', '处置方案', '状态']);
+    visibleBySupplier(DISPOSAL_DOCS).forEach(function (d) {
+      rows.push([d.no, d.iqc_doc_no, d.lot_no, supplierName(d.supplier_id), d.defect_qty, d.plan, d.status]);
+    });
+  } else if (kind === 'calc') {
+    name = 'iqc_calc';
+    var j = judgeCalc();
+    rows.push(['批量', 'AQL', '字码', 'n', 'Ac', 'Re', '主要缺陷', '致命缺陷', '判定', '规则']);
+    rows.push([j.batch, j.aql, j.code || '-', j.n || '-', j.ac === null ? '-' : j.ac, j.re === null ? '-' : j.re, j.major, j.critical, j.verdictText, j.rule]);
+  } else if (kind === 'step') {
+    name = 'inventory_steps';
+    rows.push(['步骤', '业务动作', '待检仓', '合格可用仓', '冻结隔离仓', '退货待出仓', '合计']);
+    INV_STEPS.forEach(function (s) {
+      rows.push([s.n, s.title, s.q.pending, s.q.available, s.q.frozen, s.q.ret, sumQ(s.q)]);
+    });
+  }
+
+  downloadCSV(name, rows);
+  logAudit('导出数据', name + '（' + Math.max(rows.length - 1, 0) + ' 条）', '允许', 'export:data', '按当前数据权限过滤后导出');
+  toast('已导出 ' + name + '.csv（按当前权限范围）', 'success');
+  render();
+}
+
+/* ---------------------------- 计算器联动动作 ---------------------------- */
+function recordFromCalc() {
+  if (!hasPerm('iqc:create')) { denyPerm('iqc:create', '登记检验记录'); return; }
+  var j = judgeCalc();
+  if (j.verdict !== 'accept' && j.verdict !== 'reject') {
+    toast('当前判定不可登记：请先完成参数与缺陷数校验', 'danger');
+    return;
+  }
+  recordInspection(j.verdict === 'reject' ? 'reject' : 'accept');
+}
+
+function genScarFromCalc() {
+  if (!hasPerm('scar:create')) { denyPerm('scar:create', '生成 SCAR/8D'); return; }
+  var j = judgeCalc();
+  if (j.verdict !== 'reject') { toast('仅“拒收”结论需要强制关联 SCAR/8D', 'warn'); return; }
+  var seq = SCAR_DOCS.length + 1;
+  var id = 'SCAR-' + stamp() + '-' + (seq < 10 ? '00' + seq : '0' + seq);
+  SCAR_DOCS.unshift({
+    id: id, supplier_id: state.currentSupplierId, lot_no: 'LOT-' + (j.code || 'X') + '-' + stamp(),
+    iqc_doc_no: 'IQC-' + stamp() + '-NEW', material_name: '硅胶包胶钛丝骨架',
+    defect_qty: j.batch, defect_desc: '主要缺陷 ' + j.major + ' 件 / 致命缺陷 ' + j.critical + ' 件（字码 ' + j.code + '，AQL ' + j.aql + '）',
+    stage: 0, overdue: false, createdAt: nowStr(), closedAt: '',
+    unit_cost: 12.8, concession: '内部折让意见：待 MRB 评审（内部字段）',
+    d: emptyD(), rejectReason: '',
+    history: [{ time: nowStr(), by: state.role, text: '由抽样判定拒收自动生成 SCAR（' + j.rule + '），待供应商提交 D1–D3' }]
+  });
+  logAudit('生成 SCAR/8D 整改单', id, '允许', j.rule, '来源：IQC 抽样判定拒收，自动强制关联');
+  toast('已生成 ' + id + '，已跳转 SCAR 列表', 'success');
+  state.menu = 'scar';
+  render({ keepScroll: false });
+}
+
+/* ---------------------------- 事件委托 ---------------------------- */
+var actions = {
+  setView: function (key) { setView(key); },
+  nav: function (id) { navigate(id); },
+  denyPerm: function (perm, el) { denyPerm(perm, el && el.dataset ? el.dataset.arg2 : ''); },
+  denyNav: function (id) {
+    var item = null;
+    for (var i = 0; i < MENUS.length; i++) { if (MENUS[i].id === id) { item = MENUS[i]; break; } }
+    if (item) denyPerm(item.perm, '菜单「' + item.label + '」');
+  },
+  closeDrawer: function () { closeDrawer(); },
+  closeModal: function () { closeModal(); },
+  openPermModal: function () { openPermModal(); },
+  nextStep: function () { nextStep(); },
+  prevStep: function () { prevStep(); },
+  resetInv: function () { resetInv(); },
+  gotoStep: function (n) { gotoStep(n); },
+  recordAccept: function () { recordInspection('accept'); },
+  recordReject: function () { recordInspection('reject'); },
+  unfreeze: function () { unfreezeInspection(); },
+  recordFromCalc: function () { recordFromCalc(); },
+  genScarFromCalc: function () { genScarFromCalc(); },
+  exportData: function (kind) { exportData(kind); },
+  openScar: function (id) { openScar(id); },
+  openIqc: function (no) { openIqc(no); },
+  submitStage: function () { submitScarStage(); },
+  bypassSubmit: function () { bypassSubmit(); },
+  approveStage: function () { approveStage(); },
+  toggleReject: function () { toggleReject(); },
+  confirmReject: function () { confirmReject(); },
+  closeScar: function () { closeScarDoc(); },
+  submitIqc: function (no) { submitIqc(no); },
+  approveIqc: function (no) { approveIqc(no); },
+  openRejectIqc: function (no) { openRejectIqc(no); },
+  confirmRejectIqc: function () { confirmRejectIqc(); },
+  withdrawIqc: function (no) { withdrawIqc(no); },
+  reinspectIqc: function (no) { reinspectIqc(no); },
+  closeIqc: function (no) { closeIqc(no); },
+  completeDisposal: function (no) { completeDisposal(no); },
+  openReverse: function (no) { openReverse(no); },
+  confirmReverse: function () { confirmReverse(); },
+  confirmReceipt: function (no) { confirmReceipt(no); },
+  createAsn: function () { createAsn(); }
+};
+
+function onDocumentClick(e) {
+  var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!el) return;
+  if (el.tagName === 'BUTTON' && el.disabled) return;
+  var act = el.dataset.act;
+  var fn = actions[act];
+  if (!fn) return;
+  e.preventDefault();
+  fn(el.dataset.arg || '', el);
+}
+
+function setByPath(path, value) {
+  var parts = String(path).split('.');
+  var obj = state;
+  for (var i = 0; i < parts.length - 1; i++) {
+    if (!obj) return;
+    obj = obj[parts[i]];
+  }
+  if (!obj) return;
+  obj[parts[parts.length - 1]] = value;
+}
+
+function refreshCalc() {
+  var host = document.getElementById('calcHost');
+  if (host) host.innerHTML = renderCalcResult();
+}
+
+function onDocumentInput(e) {
+  var el = e.target;
+  if (!el || !el.dataset || !el.dataset.bind) return;
+  setByPath(el.dataset.bind, el.value);
+  if (el.dataset.bind.indexOf('calc.') === 0) refreshCalc();
+  if (el.dataset.bind === 'drawer.rejectReason' || el.dataset.bind.indexOf('drawer.draft.') === 0) {
+    state.drawer.inlineError = '';
+  }
+  if (el.dataset.bind === 'modal.reason') {
+    state.modal.reason = el.value;
+  }
+}
+
+function onDocumentChange(e) {
+  var el = e.target;
+  if (!el || !el.dataset || !el.dataset.bind) return;
+  setByPath(el.dataset.bind, el.value);
+  if (el.dataset.bind === 'calc.material') {
+    var m = currentCalcMaterial();
+    state.calc.aql = m.aql;
+    render();
+    return;
+  }
+  if (el.dataset.bind.indexOf('calc.') === 0) refreshCalc();
+}
+
+/* ============================================================================
+ * 渲染层
+ * ========================================================================== */
+var MENUS = [
+  { id: 'dashboard', label: '质量工作台', icon: 'dashboard', perm: null, group: '概览' },
+  { id: 'asn', label: '送货与收货', icon: 'asn', perm: 'asn:view', group: '来料协同' },
+  { id: 'iqc', label: 'IQC 来料检验', icon: 'iqc', perm: 'iqc:view', group: '来料协同' },
+  { id: 'disposition', label: '不良品处理', icon: 'disposal', perm: 'disposition:view', group: '异常闭环' },
+  { id: 'scar', label: 'SCAR / 8D 整改', icon: 'scar', perm: 'scar:view', group: '异常闭环' },
+  { id: 'inventory', label: '库存三态推演', icon: 'inventory', perm: 'stock:view', group: '库存与追溯' },
+  { id: 'rbac', label: '权限与审计', icon: 'rbac', perm: 'audit:view', group: '系统' }
+];
+
+function icon(name) {
+  var paths = {
+    dashboard: '<rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/>',
+    asn: '<path d="M1.5 4.5h7.5v6.5H1.5z"/><path d="M9 6.5h2.8l2.2 2.2v2.3H9z"/><circle cx="4.2" cy="12.4" r="1.1"/><circle cx="12" cy="12.4" r="1.1"/>',
+    iqc: '<path d="M4 1.8h8v12.4H4z"/><path d="M6 5h4M6 8h4M6 11h2.4"/>',
+    disposal: '<path d="M8 1.8l6 11.4H2z"/><path d="M8 6v3.4M8 11.6v.4"/>',
+    scar: '<path d="M8 1.8l6 3v3.9c0 3.3-2.5 5.7-6 6.9-3.5-1.2-6-3.6-6-6.9V4.8z"/><path d="M5.5 8l1.8 1.8L10.9 6"/>',
+    inventory: '<path d="M8 1.8l6 3.1-6 3.1-6-3.1z"/><path d="M2 8.3l6 3.1 6-3.1"/><path d="M2 11.4l6 3.1 6-3.1"/>',
+    rbac: '<rect x="3" y="7" width="10" height="7" rx="1.4"/><path d="M5.6 7V4.9a2.4 2.4 0 014.8 0V7"/>'
+  };
+  return '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' + (paths[name] || '') + '</svg>';
+}
+
+function pageHead(title, sub, actions) {
+  return '<div class="page-head">' +
+    '<div><h1 class="page-title">' + title + '</h1><div class="page-sub">' + sub + '</div></div>' +
+    '<div class="page-actions">' + (actions || '') + '</div>' +
+    '</div>';
+}
+
+function renderFooter() {
+  return '<div class="page-foot">' +
+    '<span><b>SQM V1.0</b> 供应商质量管理中台 · 单文件交互原型</span>' +
+    '<span>依据 SQM_CONTRACT.md：5 张核心单据 / 4 个仓位 / 5 类检验结论</span>' +
+    '<span>全部数据为「模拟业务推演测试数据」</span>' +
+    '<span>零外部依赖 · 权限点驱动</span>' +
+    '</div>';
+}
+
+function renderHeader() {
+  var perms = ROLE_PERMISSIONS[state.role] || [];
+  var switches = VIEW_ROLES.map(function (v) {
+    var active = state.viewKey === v.key ? ' active' : '';
+    return '<button type="button" class="role-btn' + active + '" data-act="setView" data-arg="' + esc(v.key) + '">' + esc(v.label) + '</button>';
+  }).join('');
+
+  return '<header class="topbar">' +
+    '<div class="brand"><div class="brand-logo">SQ</div><div class="brand-text"><strong>SQM 供应商质量管理中台</strong><span>V1.0 · 单文件交互原型 · 模拟业务推演测试数据</span></div></div>' +
+    '<div class="role-switch" role="group" aria-label="视角切换">' + switches + '</div>' +
+    '<div class="topbar-right">' +
+    '<span class="chip scope-chip" title="数据权限">数据范围：' + esc(ROLE_META[state.role].scope) + '</span>' +
+    '<button type="button" class="chip perm-chip" data-act="openPermModal" title="查看当前角色权限点">权限点 ' + perms.length + '</button>' +
+    '<div class="user-chip"><div class="avatar">' + esc(ROLE_META[state.role].avatar) + '</div><div class="user-meta"><strong>' + esc(state.role) + '</strong><span>' + esc(ROLE_META[state.role].org) + '</span></div></div>' +
+    '</div></header>';
+}
+
+function menuBadge(m) {
+  if (m.id === 'iqc') {
+    var n1 = visibleBySupplier(IQC_DOCS).filter(function (d) { return d.status === '审批中'; }).length;
+    return n1 ? { n: n1, warn: false } : null;
+  }
+  if (m.id === 'scar') {
+    var n2 = visibleBySupplier(SCAR_DOCS).filter(function (s) { return s.stage < 6; }).length;
+    return n2 ? { n: n2, warn: true } : null;
+  }
+  return null;
+}
+
+function renderSidebar() {
+  var groups = [];
+  var map = {};
+  MENUS.forEach(function (m) {
+    if (!map[m.group]) { map[m.group] = []; groups.push(m.group); }
+    map[m.group].push(m);
+  });
+
+  var html = '<aside class="sidebar">';
+  groups.forEach(function (g) {
+    html += '<div class="nav-group"><div class="nav-group-label">' + esc(g) + '</div>';
+    map[g].forEach(function (m) {
+      var locked = m.perm && !hasPerm(m.perm);
+      var active = state.menu === m.id ? ' active' : '';
+      var badge = !locked ? menuBadge(m) : null;
+      var attrs = locked
+        ? ' data-act="denyNav" data-arg="' + esc(m.id) + '" title="无权限：需 ' + esc(m.perm) + '"'
+        : ' data-act="nav" data-arg="' + esc(m.id) + '"';
+      html += '<div class="nav-item' + active + (locked ? ' locked' : '') + '"' + attrs + '>' +
+        '<span class="nav-icon">' + icon(m.icon) + '</span>' +
+        '<span>' + esc(m.label) + '</span>' +
+        (locked ? '<span class="nav-lock">🔒</span>' : (badge ? '<span class="nav-badge' + (badge.warn ? ' warn' : '') + '">' + badge.n + '</span>' : '')) +
+        '</div>';
+    });
+    html += '</div>';
+  });
+  html += '<div class="side-foot"><b>权限点驱动渲染</b><br />菜单 / 字段 / 按钮统一调用 hasPerm()，切换角色不改变业务数据。<br /><br /><b>外部供应商</b><br />supplier_id 强隔离，越权查询返回 403 并写审计。</div>';
+  html += '</aside>';
+  return html;
+}
+
+function render() {
+  var opts = arguments[0] || {};
+  var mainEl = document.querySelector('.main');
+  var scrollTop = (!opts.keepScroll || !mainEl) ? 0 : mainEl.scrollTop;
+  var app = document.getElementById('app');
+  if (!app) return;
+
+  app.innerHTML = '<div class="app">' + renderHeader() +
+    '<div class="layout">' + renderSidebar() +
+    '<main class="main">' + renderPage() + renderFooter() + '</main>' +
+    '</div></div>' + renderDrawer() + renderModal();
+
+  var newMain = document.querySelector('.main');
+  if (newMain) newMain.scrollTop = scrollTop;
+}
+
+function renderPage() {
+  switch (state.menu) {
+    case 'asn': return renderAsn();
+    case 'iqc': return renderIqc();
+    case 'disposition': return renderDisposition();
+    case 'scar': return renderScarPage();
+    case 'inventory': return renderInventory();
+    case 'rbac': return renderRbac();
+    default: return renderDashboard();
+  }
+}
+
+/* ------------------------------ 工作台 ------------------------------ */
+function buildTodos() {
+  var todos = [];
+  visibleBySupplier(IQC_DOCS).forEach(function (d) {
+    if (d.status === '审批中') {
+      todos.push({ kind: 'IQC 来料检验单', no: d.no, supplier: d.supplier_id, status: d.status, due: '今日 18:00 · 待审批', act: 'openIqc' });
+    } else if (d.status === '草稿') {
+      todos.push({ kind: 'IQC 来料检验单', no: d.no, supplier: d.supplier_id, status: '草稿待提交', due: '—', act: 'openIqc' });
+    } else if (d.status === '复验中') {
+      todos.push({ kind: 'IQC 来料检验单', no: d.no, supplier: d.supplier_id, status: '复验中', due: '复验计划 2026-12-12', act: 'openIqc' });
+    }
+  });
+  visibleBySupplier(SCAR_DOCS).forEach(function (s) {
+    if (s.stage >= 6) return;
+    var label = s.stage === 0 ? '待供应商提交 D1–D3'
+      : s.stage === 1 ? '待审 D1–D3'
+      : s.stage === 2 ? '待供应商提交 D4–D5'
+      : s.stage === 3 ? '待审 D4–D5'
+      : s.stage === 4 ? '待供应商提交 D6–D8'
+      : '待 SQE 验收';
+    todos.push({ kind: 'SCAR/8D 整改单', no: s.id, supplier: s.supplier_id, status: label, due: s.overdue ? '已超期（SLA）' : 'SLA 进行中', act: 'openScar' });
+  });
+  return todos.slice(0, 6);
+}
+
+function renderDashboard() {
+  var step = INV_STEPS[state.inv.step];
+  var iqcList = visibleBySupplier(IQC_DOCS);
+  var scarList = visibleBySupplier(SCAR_DOCS);
+  var sum = sumQ(step.q);
+  var pendingIqc = iqcList.filter(function (d) { return d.status === '审批中'; }).length;
+  var pendingScar = scarList.filter(function (s) { return s.stage === 1 || s.stage === 3 || s.stage === 5; }).length;
+  var overdue = scarList.filter(function (s) { return s.overdue && s.stage < 6; }).length + iqcList.filter(function (d) { return d.overdue && d.status !== '结案'; }).length;
+  var inCheck = iqcList.filter(function (d) { return ['待检', '检验中', '复验中'].indexOf(d.status) >= 0; }).length;
+  var todos = buildTodos();
+
+  var kpis = '<div class="kpi-grid">' +
+    '<div class="kpi blue"><div class="kpi-label">在检 / 复验批次</div><div class="kpi-value">' + inCheck + '<small>批</small></div><div class="kpi-foot">待检仓 ' + fmt(step.q.pending) + ' 件 · 冻结 ' + fmt(step.q.frozen) + ' 件</div></div>' +
+    '<div class="kpi amber"><div class="kpi-label">待我审批</div><div class="kpi-value">' + (pendingIqc + pendingScar) + '<small>单</small></div><div class="kpi-foot">IQC ' + pendingIqc + ' · SCAR/8D ' + pendingScar + '</div></div>' +
+    '<div class="kpi red"><div class="kpi-label">逾期升级</div><div class="kpi-value">' + overdue + '<small>项</small></div><div class="kpi-foot">并行标记，不替代主状态</div></div>' +
+    '<div class="kpi green"><div class="kpi-label">推演最终放行率</div><div class="kpi-value">90.0<small>%</small></div><div class="kpi-foot">1,800 / 2,000 件（模拟推演口径，可验算）</div></div>' +
+    '</div>';
+
+  var todoHtml = todos.length ? todos.map(function (t) {
+    return '<tr>' +
+      '<td class="nowrap">' + tag(t.kind, t.kind.indexOf('SCAR') === 0 ? 'purple' : 'blue') + '</td>' +
+      '<td class="mono">' + esc(t.no) + '</td>' +
+      '<td>' + esc(supplierName(t.supplier)) + '</td>' +
+      '<td>' + tag(t.status) + '</td>' +
+      '<td class="nowrap small muted">' + esc(t.due) + '</td>' +
+      '<td class="nowrap"><button type="button" class="btn small primary" data-act="' + t.act + '" data-arg="' + esc(t.no) + '">处理</button></td>' +
+      '</tr>';
+  }).join('') : '<tr><td colspan="6" class="empty">暂无待办</td></tr>';
+
+  var whCards = [
+    { key: 'pending', label: '待检仓', cls: 'pending', val: step.q.pending },
+    { key: 'available', label: '合格可用仓', cls: 'available', val: step.q.available },
+    { key: 'frozen', label: '冻结隔离仓', cls: 'frozen', val: step.q.frozen },
+    { key: 'ret', label: '退货待出仓', cls: 'ret', val: step.q.ret }
+  ].map(function (w) {
+    return '<div class="inv-card ' + w.cls + '" style="padding:9px 10px">' +
+      '<div class="k">' + w.label + '</div>' +
+      '<div class="v" style="font-size:18px">' + fmt(w.val) + '<small>件</small></div>' +
+      '<div class="inv-bar"><i style="width:' + Math.min(100, w.val / TOTAL_QTY * 100) + '%"></i></div>' +
+      '</div>';
+  }).join('');
+
+  var auditRows = state.audit.slice(0, 5).map(function (a) {
+    return '<tr><td class="nowrap mono muted">' + esc(a.time.slice(11)) + '</td><td class="nowrap">' + esc(a.actor) + '</td><td>' + esc(a.action) + '</td><td class="mono">' + esc(a.target) + '</td><td class="nowrap">' + tag(a.result) + '</td></tr>';
+  }).join('');
+
+  var auditCard = hasPerm('audit:view')
+    ? '<div class="card"><div class="card-head"><div class="card-title">最近审计日志</div><div class="right"><button type="button" class="btn ghost small" data-act="nav" data-arg="rbac">查看全部</button></div></div><div class="card-body tight"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>时间</th><th>操作角色</th><th>动作</th><th>对象</th><th>结果</th></tr></thead><tbody>' + auditRows + '</tbody></table></div></div></div>'
+    : '<div class="card"><div class="card-head"><div class="card-title">最近审计日志</div></div><div class="card-body"><div class="hint">当前角色缺少 <b>audit:view</b> 权限，审计日志不渲染（R-12 字段级权限控制）。</div></div></div>';
+
+  var permHint = '<div class="card"><div class="card-head"><div class="card-title">权限提示</div><div class="right">' + tag(ROLE_META[state.role].scope, 'blue') + '</div></div><div class="card-body">' +
+    '<div class="stat-line" style="margin-bottom:8px"><span>角色 <b>' + esc(state.role) + '</b></span><span>权限点 <b>' + (ROLE_PERMISSIONS[state.role] || []).length + '</b></span><span>敏感字段 <b>' + (hasPerm('cost:view') ? '可见' : '脱敏') + '</b></span></div>' +
+    '<div class="hint">按钮上的 🔒 表示当前角色缺少对应权限点，点击会返回 403 并写审计；菜单项同理。切换视角后菜单、表格列、字段脱敏、操作按钮同步变化。</div>' +
+    '<div class="perm-list">' + (ROLE_PERMISSIONS[state.role] || []).map(function (p) { return '<span class="perm">' + esc(p) + '</span>'; }).join('') + '</div>' +
+    '</div></div>';
+
+  return pageHead(
+    '质量工作台' + tag('V1.0', 'blue'),
+    '供应商质量全链路：ASN → 收货 → IQC → 不良品处理 → SCAR/8D · 今日待办 ' + todos.length + ' 项',
+    permBtn('导出数据', 'export:data', 'exportData', 'iqc', '', true) +
+    permBtn('进入库存推演', 'stock:view', 'nav', 'inventory', '', true)
+  ) +
+    '<div class="notice">📌 本原型所有单据、数量、供应商均为<b>模拟业务推演测试数据</b>；2,000 件库存推演严格对齐契约第 7 节，每步断言四仓合计 = 2,000。</div>' +
+    kpis +
+    '<div class="grid-2">' +
+    '<div class="card"><div class="card-head"><div class="card-title">待办清单</div><div class="card-sub">按当前数据权限过滤</div><div class="right"><span class="small muted">共 ' + todos.length + ' 条</span></div></div>' +
+    '<div class="card-body tight"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>单据类型</th><th>单据号</th><th>供应商</th><th>状态</th><th>时限</th><th>操作</th></tr></thead><tbody>' + todoHtml + '</tbody></table></div></div></div>' +
+    '<div>' +
+    '<div class="card"><div class="card-head"><div class="card-title">库存分布</div><div class="card-sub">第 ' + step.n + ' / 10 步</div><div class="right"><button type="button" class="btn ghost small" data-act="nav" data-arg="inventory">推演</button></div></div>' +
+    '<div class="card-body"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + whCards + '</div>' +
+    '<div class="' + (sum === TOTAL_QTY ? 'hint ok' : 'hint danger') + '" style="margin-top:9px">四仓合计 <b>' + fmt(sum) + '</b> ' + (sum === TOTAL_QTY ? '= 2,000 ✅' : '≠ 2,000 ❌') + '（断言生效范围：步骤 1–10）</div></div></div>' +
+    '<div class="card"><div class="card-head"><div class="card-title">检验转移状态</div><div class="right">' + tag(transferModeLabel(state.transfer.mode), state.transfer.mode === 'normal' ? 'green' : state.transfer.mode === 'tightened' ? 'amber' : 'red') + '</div></div><div class="card-body"><div class="stat-line" style="margin-bottom:7px"><span>已登记 <b>' + state.transfer.total + '</b> 批</span><span>正常窗口拒收 <b>' + state.transfer.rejectsNormal + '</b>/2</span><span>加严累计拒收 <b>' + state.transfer.rejectsTightened + '</b>/5</span></div><div class="hint">正常起步；2 批拒收 → 加严；加严连续 5 批接收 → 正常；加严累计 5 批拒收 → 暂停（冻结收货）。</div></div></div>' +
+    '</div></div>' +
+    '<div class="grid-2">' +
+    '<div class="card"><div class="card-head"><div class="card-title">核心单据流转概览</div><div class="card-sub">5 张核心单据</div></div><div class="card-body"><div class="stat-line" style="line-height:2">' +
+    CONTRACT_DOCS.map(function (name, i) {
+      return '<span>' + tag((i + 1) + '· ' + name, 'gray') + '</span>';
+    }).join('') +
+    '</div><div class="hint" style="margin-top:9px">批次号 <b>lot_no</b> 在 <b>仓库收货单明细层</b>产生并绑定，向上游 ASN 只带行号，向下游 IQC / 不良品 / SCAR 传递；异常单独立闭环，禁止反向修改已生效单据（只能反审核回滚）。</div></div></div>' +
+    permHint +
+    '</div>' +
+    auditCard;
+}
+
+/* ------------------------------ 送货与收货 ------------------------------ */
+function renderAsn() {
+  var list = visibleBySupplier(ASN_DOCS);
+  var canReceipt = hasPerm('receipt:view');
+  var rows = list.map(function (a) {
+    var firstLot = String(a.lot_no).split(' / ')[0];
+    var iqc = null;
+    for (var i = 0; i < IQC_DOCS.length; i++) { if (IQC_DOCS[i].lot_no === firstLot) { iqc = IQC_DOCS[i]; break; } }
+    var actions = '';
+    if (a.status === '在途') {
+      actions += permBtn('确认收货', 'receipt:create', 'confirmReceipt', a.no, 'primary', true);
+    } else {
+      actions += permBtn('查看批次', 'iqc:view', 'openIqc', iqc ? iqc.no : '', '', true);
+    }
+    return '<tr>' +
+      '<td class="mono nowrap">' + esc(a.no) + '</td>' +
+      '<td>' + esc(supplierName(a.supplier_id)) + '<div class="small muted mono">' + esc(a.supplier_id) + '</div></td>' +
+      '<td>' + esc(a.material_name) + '</td>' +
+      '<td class="num">' + fmt(a.qty) + '</td>' +
+      '<td class="mono small">' + esc(a.lot_no) + '</td>' +
+      (canReceipt ? '<td class="mono small">' + esc(a.receipt_no) + '</td>' : '') +
+      '<td>' + tag(a.status) + '</td>' +
+      '<td class="nowrap"><div class="tbl-actions">' + actions + '</div></td>' +
+      '</tr>';
+  }).join('');
+
+  var head = canReceipt
+    ? 'ASN 送货通知单 → 仓库收货单（明细层生成 lot_no）'
+    : 'ASN 送货通知单（外部供应商仅可见本供应商 ASN；仓库收货单不可见）';
+  var notice = canReceipt
+    ? '<div class="notice info">内部视角：ASN → 仓库收货单 → IQC；批次 <b>lot_no</b> 在收货单明细层产生并绑定。</div>'
+    : '<div class="notice info">外部供应商仅能看到 <b>supplier_id = 当前登录供应商</b> 的 ASN；<b>仓库收货单不可见</b>，内部采购底价等字段不在此页展示。</div>';
+  var tableHead = '<th>ASN 单号</th><th>供应商</th><th>物料</th><th>数量</th><th>批次号 lot_no</th>' +
+    (canReceipt ? '<th>收货单</th>' : '') + '<th>状态</th><th>操作</th>';
+  var colspan = canReceipt ? 8 : 7;
+  var lower = canReceipt
+    ? '<div class="grid-2-even">' +
+      '<div class="card"><div class="card-head"><div class="card-title">收货 → 检验的交接节点</div></div><div class="card-body">' +
+      '<div class="stat-line" style="line-height:2.1"><span>① ASN 行号 → ② 收货单明细绑定 lot_no → ③ 待检仓入库 → ④ IQC 抽样 → ⑤ 结论回写</span></div>' +
+      '<div class="hint" style="margin-top:8px">已生效的仓库收货单禁止物理删除（R-09）；需要更正只能通过反审核回滚流程留痕。</div></div></div>' +
+      '<div class="card"><div class="card-head"><div class="card-title">收货权限边界</div></div><div class="card-body">' +
+      '<div class="hint">当前角色 <b>' + esc(state.role) + '</b>：' + (hasPerm('receipt:create') ? '具备 <b>receipt:create</b> 权限，可确认收货。' : '缺少 <b>receipt:create</b> 权限，收货按钮呈锁定态。') + '</div>' +
+      '<div class="hint" style="margin-top:8px">新建 ASN 需要 <b>asn:create</b>；导航与字段渲染全部由 hasPerm() 驱动。</div></div></div>' +
+      '</div>'
+    : '<div class="card"><div class="card-head"><div class="card-title">外部供应商可见范围</div></div><div class="card-body">' +
+      '<div class="stat-line" style="line-height:2.1"><span>可见：本供应商 ASN、批次号、发货状态、关联 SCAR；不可见：仓库收货单、内部采购底价、内部折让评审意见、其他供应商数据。</span></div>' +
+      '<div class="hint" style="margin-top:8px">权限点 <b>receipt:view</b> 未授予；即使直调收货单接口也会返回 403 并写审计（R-12）。</div></div></div>';
+
+  return pageHead('送货与收货', head, permBtn('新建 ASN', 'asn:create', 'createAsn', '', 'primary', true)) +
+    notice +
+    '<div class="card"><div class="card-head"><div class="card-title">' + (canReceipt ? 'ASN / 收货单' : 'ASN 送货通知单') + '</div><div class="card-sub">共 ' + list.length + ' 条</div><div class="right">' + tag('模拟数据', 'gray') + '</div></div>' +
+    '<div class="card-body tight"><div class="tbl-wrap"><table class="tbl"><thead><tr>' + tableHead + '</tr></thead><tbody>' +
+    (rows || '<tr><td colspan="' + colspan + '" class="empty">暂无数据</td></tr>') +
+    '</tbody></table></div></div></div>' +
+    lower;
+}
+
+/* ------------------------------ IQC ------------------------------ */
+function sensitiveCost(v) {
+  if (hasPerm('cost:view')) return '<span class="mono">¥ ' + Number(v).toFixed(2) + ' / 件</span>';
+  return '<span class="masked" title="缺少 cost:view 权限，按 R-12 脱敏">*** 已脱敏</span>';
+}
+
+function sensitiveConcession(text) {
+  if (hasPerm('cost:view')) return '<span class="small">' + esc(text) + '</span>';
+  return '<span class="masked" title="缺少 cost:view 权限，按 R-12 脱敏">*** 内部评审意见已脱敏</span>';
+}
+
+function renderCalcResult() {
+  var j = judgeCalc();
+  var head;
+
+  if (j.status !== 'ok') {
+    head = '<div class="verdict blocked"><span class="badge">不可判定</span><div class="why">' + esc(j.messages[0] || '参数不可用') + '</div></div>' +
+      '<div class="result-body">规则编号 <b>' + esc(j.rule || 'R-05') + '</b> · 该组合不得自动判定，也不得提交；请转 SQE 维护参数表后重试。</div>';
+    return '<div class="result-panel">' + head + '<div class="result-actions">' + permBtn('导出判定', 'export:data', 'exportData', 'calc', '', true) + '</div></div>';
+  }
+
+  var vClass = j.verdict === 'accept' ? 'accept' : j.verdict === 'reject' ? 'reject' : 'blocked';
+  var body = '<div class="result-grid">' +
+    '<div class="result-cell"><div class="k">字码</div><div class="v">' + esc(j.code) + '</div></div>' +
+    '<div class="result-cell"><div class="k">抽样数 n</div><div class="v">' + j.n + '<small>件</small></div></div>' +
+    '<div class="result-cell"><div class="k">Ac</div><div class="v">' + j.ac + '</div></div>' +
+    '<div class="result-cell"><div class="k">Re</div><div class="v">' + j.re + '</div></div>' +
+    '</div>' +
+    '<div class="verdict ' + vClass + '"><span class="badge">' + esc(j.verdictText) + '</span><div class="why">' + esc(j.reason) + '</div></div>' +
+    '<div class="result-body">' +
+    '批量 <b>' + fmt(j.batch) + '</b> 件 → 字码 <b>' + esc(j.code) + '</b>（n=' + j.n + '，R-02 校验通过）；AQL <b>' + esc(j.aql) + '</b> → Ac=<b>' + j.ac + '</b> / Re=<b>' + j.re + '</b>；主要缺陷 <b>' + j.major + '</b>，致命缺陷 <b>' + j.critical + '</b>。<br />' +
+    '规则：<b>' + esc(j.rule) + '</b> · 结论由 Ac/Re 自动锁定，人工不可改；拒收自动强制关联 SCAR/8D（R-10）。' +
+    '</div>';
+
+  var acts = permBtn('登记检验记录', 'iqc:create', 'recordFromCalc', '', 'primary', true) +
+    (j.verdict === 'reject' ? permBtn('生成 SCAR/8D', 'scar:create', 'genScarFromCalc', '', 'danger', true) : '') +
+    permBtn('导出判定', 'export:data', 'exportData', 'calc', '', true);
+
+  return '<div class="result-panel">' + body + '<div class="result-actions">' + acts + '</div></div>';
+}
+
+function renderCalcCard() {
+  var opts = ['0.65', '1.0', '2.5'].map(function (v) {
+    return '<option value="' + v + '"' + (state.calc.aql === v ? ' selected' : '') + '>AQL ' + v + '</option>';
+  }).join('');
+  var matOpts = CALC_MATERIALS.map(function (m) {
+    return '<option value="' + m.code + '"' + (state.calc.material === m.code ? ' selected' : '') + '>' + esc(m.name) + '</option>';
+  }).join('');
+
+  return '<div class="card"><div class="card-head"><div><div class="card-title">IQC 抽样判定计算器</div><div class="card-sub">GB/T 2828.1-2012 一般检验水平 II · 契约第 6 / 8.1 节</div></div><div class="right">' + tag('参数表锁定', 'blue') + '</div></div>' +
+    '<div class="card-body">' +
+    '<div class="calc-form">' +
+    '<div class="field" style="grid-column:1/-1"><label>物料（切换自动带出默认 AQL）</label><select data-bind="calc.material">' + matOpts + '</select></div>' +
+    '<div class="field"><label>批量（件）</label><input type="number" min="1" step="1" data-bind="calc.batch" value="' + esc(state.calc.batch) + '" /></div>' +
+    '<div class="field"><label>主要缺陷数（MAJ）</label><input type="number" min="0" step="1" data-bind="calc.major" value="' + esc(state.calc.major) + '" /></div>' +
+    '<div class="field"><label>致命缺陷数（CR）</label><input type="number" min="0" step="1" data-bind="calc.critical" value="' + esc(state.calc.critical) + '" /></div>' +
+    '<div class="field"><label>AQL</label><select data-bind="calc.aql">' + opts + '</select></div>' +
+    '</div>' +
+    '<div id="materialHint">' + renderMaterialHint() + '</div>' +
+    '<div id="calcHost">' + renderCalcResult() + '</div>' +
+    '<div class="hint" style="margin-top:9px">V1.0 锁定组合：J + AQL 1.0（Ac2/Re3）；K + AQL 0.65（Ac2/Re3）、1.0（Ac3/Re4）、2.5（Ac7/Re8）。其余组合一律显示“参数未配置，需 SQE 维护”，不得人工编造 Ac/Re（R-05）。</div>' +
+    '</div></div>';
+}
+
+function currentCalcMaterial() {
+  for (var i = 0; i < CALC_MATERIALS.length; i++) {
+    if (CALC_MATERIALS[i].code === state.calc.material) return CALC_MATERIALS[i];
+  }
+  return CALC_MATERIALS[0];
+}
+
+function renderMaterialHint() {
+  var m = currentCalcMaterial();
+  return '<div class="hint" style="margin-bottom:10px"><b>' + esc(m.name) + '</b> · 默认 AQL ' + esc(m.aql) + '；典型检查项：' + esc(m.checks) + '</div>';
+}
+
+function renderTransferCard() {
+  var t = state.transfer;
+  var mode = t.mode;
+  var armed = mode === 'paused';
+
+  var history = t.history.length ? t.history.slice(0, 5).map(function (h) {
+    return '<div class="mini-row"><span class="t">#' + h.seq + '</span><span>' + tag(h.accepted ? '接收' : '拒收', h.accepted ? 'green' : 'red') + '</span><span class="muted">' + esc(h.time) + '</span><span class="spacer"></span><span class="small">' + esc(h.changed || transferModeLabel(h.mode)) + '</span></div>';
+  }).join('') : '<div class="mini-row"><span class="muted">暂无登记记录，点击下方按钮模拟批次检验结果</span></div>';
+
+  return '<div class="card"><div class="card-head"><div><div class="card-title">检验转移状态</div><div class="card-sub">正常 / 加严 / 暂停</div></div><div class="right">' + tag(transferModeLabel(mode), mode === 'normal' ? 'green' : mode === 'tightened' ? 'amber' : 'red') + '</div></div>' +
+    '<div class="card-body">' +
+    '<div class="mode-bar">' +
+    '<div class="mode-seg normal' + (mode === 'normal' ? ' active' : '') + '"><strong>正常检验</strong><span>起步状态</span></div>' +
+    '<div class="mode-seg tightened' + (mode === 'tightened' ? ' active' : '') + '"><strong>加严检验</strong><span>2 批拒收触发</span></div>' +
+    '<div class="mode-seg paused' + (mode === 'paused' ? ' active' : '') + '"><strong>暂停检验</strong><span>加严 5 批拒收</span></div>' +
+    '</div>' +
+    '<div class="counter-grid">' +
+    '<div class="counter"><div class="k">正常窗口拒收</div><div class="v">' + t.rejectsNormal + '<small> / 2 批</small></div></div>' +
+    '<div class="counter"><div class="k">加严连续接收</div><div class="v">' + t.streakTightened + '<small> / 5 批</small></div></div>' +
+    '<div class="counter"><div class="k">加严累计拒收</div><div class="v">' + t.rejectsTightened + '<small> / 5 批</small></div></div>' +
+    '<div class="counter"><div class="k">已登记批次</div><div class="v">' + t.total + '<small> 批</small></div></div>' +
+    '</div>' +
+    '<div class="hint">正常起步；连续 5 批或少于 5 批中 2 批拒收 → 加严；加严连续 5 批接收 → 正常；加严累计 5 批拒收 → 暂停检验（冻结收货，SQE 审批解冻）。</div>' +
+    '<div class="row" style="margin-top:9px">' +
+    permBtn('登记 1 批接收', 'iqc:create', 'recordAccept', '', '', true) +
+    permBtn('登记 1 批拒收', 'iqc:create', 'recordReject', '', 'danger', true) +
+    (armed ? permBtn('SQE 审批解冻', 'iqc:approve', 'unfreeze', '', 'success', true) : '') +
+    '</div>' +
+    '<div class="mini-list">' + history + '</div>' +
+    '</div></div>';
+}
+
+function renderIqc() {
+  var docs = visibleBySupplier(IQC_DOCS);
+  var showCost = hasPerm('cost:view');
+
+  var rows = docs.map(function (d) {
+    var actions = '';
+    if (d.status === '草稿') actions += permBtn('提交审批', 'iqc:submit', 'submitIqc', d.no, 'primary', true);
+    if (d.status === '审批中') {
+      actions += permBtn('审批通过', 'iqc:approve', 'approveIqc', d.no, 'primary', true);
+      actions += permBtn('驳回', 'iqc:reject', 'openRejectIqc', d.no, 'danger', true);
+      actions += permBtn('撤回', 'iqc:submit', 'withdrawIqc', d.no, '', true);
+    }
+    if (d.status === '已生效') actions += permBtn('发起复验', 'iqc:reinspect', 'reinspectIqc', d.no, '', true);
+    if (d.status === '复验中') actions += permBtn('复验通过', 'iqc:approve', 'closeIqc', d.no, 'success', true);
+    actions += permBtn('详情', 'iqc:view', 'openIqc', d.no, 'ghost', true);
+
+    return '<tr>' +
+      '<td class="mono nowrap">' + esc(d.no) + '</td>' +
+      '<td class="mono nowrap small">' + esc(d.lot_no) + '</td>' +
+      '<td>' + esc(d.material_name) + '<div class="small muted mono">' + esc(d.material_code) + '</div></td>' +
+      '<td>' + esc(supplierName(d.supplier_id)) + '</td>' +
+      '<td class="num">' + fmt(d.qty) + '</td>' +
+      '<td class="nowrap small">n=' + d.sample + ' · ' + esc(d.level) + '<div class="small muted">Ac ' + d.ac + ' / Re ' + d.re + '</div></td>' +
+      '<td class="nowrap"><b>' + d.major + '</b> / <b>' + d.critical + '</b></td>' +
+      '<td class="nowrap">' + tag(d.conclusion) + '</td>' +
+      '<td class="nowrap">' + tag(d.status) + (d.overdue ? ' ' + tag('超期升级', 'orange') : '') + '</td>' +
+      (showCost ? '<td class="nowrap">' + sensitiveCost(d.unit_cost) + '</td>' : '') +
+      '<td class="nowrap"><div class="tbl-actions">' + actions + '</div></td>' +
+      '</tr>';
+  }).join('');
+
+  var headers = '<th>单据号</th><th>批次号</th><th>物料</th><th>供应商</th><th>批量</th><th>抽样 / 字码</th><th>MAJ/CR</th><th>结论</th><th>状态</th>' +
+    (showCost ? '<th>内部采购底价</th>' : '') + '<th>操作</th>';
+
+  return pageHead(
+    'IQC 来料检验' + tag('GB/T 2828.1', 'blue'),
+    '抽样方案由字码与 AQL 锁定 Ac/Re，结论自动生成 · 当前显示 ' + docs.length + ' 张单据',
+    permBtn('导出列表', 'export:data', 'exportData', 'iqc', '', true)
+  ) +
+    '<div class="notice info">R-03：<b>defect_major ≥ Re 必须拒收</b>，<b>≤ Ac 才允许接收</b>；R-04：<b>CR ≥ 1 直接拒收并强制关联 SCAR</b>；R-05：未锁定组合显示“参数未配置，需 SQE 维护”。</div>' +
+    '<div class="grid-iqc">' +
+    '<div>' + renderCalcCard() + '</div>' +
+    '<div>' + renderTransferCard() + '</div>' +
+    '</div>' +
+    '<div class="card"><div class="card-head"><div class="card-title">IQC 来料检验单</div><div class="card-sub">字段级脱敏由 cost:view 控制</div><div class="right">' + (hasPerm('cost:view') ? tag('内部底价可见', 'blue') : tag('内部底价已脱敏', 'gray')) + '</div></div>' +
+    '<div class="card-body tight"><div class="tbl-wrap"><table class="tbl"><thead><tr>' + headers + '</tr></thead><tbody>' +
+    (rows || '<tr><td colspan="11" class="empty">暂无数据</td></tr>') +
+    '</tbody></table></div></div></div>';
+}
+
+/* ------------------------------ 不良品处理 ------------------------------ */
+function renderDisposition() {
+  var docs = visibleBySupplier(DISPOSAL_DOCS);
+  var showCost = hasPerm('cost:view');
+
+  var rows = docs.map(function (d) {
+    var delta = 0;
+    d.moves.forEach(function (m) { delta += m.delta; });
+    var moves = d.moves.map(function (m) {
+      return '<span class="small">' + esc(m.wh) + ' <b>' + (m.delta > 0 ? '+' : '') + fmt(m.delta) + '</b></span>';
+    }).join(' · ');
+
+    var actions = '';
+    if (d.status === '已生效') actions += permBtn('反审核', 'disposition:reaudit', 'openReverse', d.no, 'danger', true);
+    if (d.status === '执行中') {
+      actions += permBtn('执行完成', 'disposition:execute', 'completeDisposal', d.no, 'primary', true);
+      actions += permBtn('反审核', 'disposition:reaudit', 'openReverse', d.no, 'danger', true);
+    }
+    actions += permBtn('导出', 'export:data', 'exportData', 'disposal', '', true);
+
+    return '<tr>' +
+      '<td class="mono nowrap">' + esc(d.no) + '</td>' +
+      '<td class="mono nowrap small">' + esc(d.iqc_doc_no) + '</td>' +
+      '<td class="mono nowrap small">' + esc(d.lot_no) + '</td>' +
+      '<td class="num">' + fmt(d.defect_qty) + '</td>' +
+      '<td>' + esc(d.plan) + '</td>' +
+      '<td class="small">' + moves + '</td>' +
+      '<td class="nowrap">' + (delta === 0 ? tag('四仓变动合计 0 ✅', 'green') : tag('差额 ' + delta + ' ❌', 'red')) + '</td>' +
+      '<td class="nowrap">' + tag(d.status) + '</td>' +
+      '<td class="nowrap"><div class="tbl-actions">' + actions + '</div></td>' +
+      '</tr>';
+  }).join('');
+
+  return pageHead('不良品处理', '不良品处理单独立闭环：四仓内部转移，变动合计必须为 0（R-08）', permBtn('导出列表', 'export:data', 'exportData', 'disposal', '', true)) +
+    '<div class="notice">R-08：不良品处理数量合计必须等于源 IQC 不合格数量，<b>四仓变动合计为 0</b>（内部转移）；R-09：已生效单据禁止物理删除，只能反审核回滚并留痕。</div>' +
+    '<div class="card"><div class="card-head"><div class="card-title">不良品处理单</div><div class="card-sub">共 ' + docs.length + ' 条 · 关联 IQC 锁定带出 material_code / lot_no / purchase_org（R-07）</div><div class="right">' + tag('异常单独立闭环', 'purple') + '</div></div>' +
+    '<div class="card-body tight"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>单据号</th><th>关联 IQC</th><th>批次号</th><th>不良数量</th><th>处置方案</th><th>四仓变动</th><th>恒等校验</th><th>状态</th><th>操作</th></tr></thead><tbody>' +
+    (rows || '<tr><td colspan="9" class="empty">暂无数据</td></tr>') +
+    '</tbody></table></div></div></div>' +
+    '<div class="grid-2-even">' +
+    '<div class="card"><div class="card-head"><div class="card-title">反审核回滚（禁止物理删除）</div></div><div class="card-body"><div class="hint">点击“反审核”会弹出确认框：回滚库存并保留原单痕迹，单据状态回到 <b>草稿（回滚）</b>；接口层面同时返回 403 拒绝 DELETE 请求。</div></div></div>' +
+    '<div class="card"><div class="card-head"><div class="card-title">与 2,000 件推演的对应关系</div></div><div class="card-body"><div class="hint">第 4 步“200 退货 + 800 挑选”即对应 <b>DSP-20261120-001</b>：冻结隔离仓 −1,000、退货待出仓 +200、合格可用仓 +800，合计变动为 0，四仓总量保持 2,000。</div></div></div>' +
+    '</div>' + (showCost ? '' : '<div class="notice info">内部折让评审意见等字段当前已按 cost:view 脱敏（R-12）。</div>');
+}
+
+/* ------------------------------ SCAR / 8D ------------------------------ */
+function renderScarPage() {
+  var list = visibleBySupplier(SCAR_DOCS);
+  var showCost = hasPerm('cost:view');
+
+  var rows = list.map(function (d) {
+    var stage = SCAR_STAGES[d.stage] || SCAR_STAGES[0];
+    var actions = permBtn(d.stage < 6 ? '打开抽屉' : '查看归档', 'scar:view', 'openScar', d.id, d.stage < 6 ? 'primary' : '', true);
+    var overdueTag = d.overdue && d.stage < 6 ? ' ' + tag('超期升级', 'orange') : '';
+
+    return '<tr>' +
+      '<td class="mono nowrap">' + esc(d.id) + '</td>' +
+      '<td>' + esc(supplierName(d.supplier_id)) + '<div class="small muted mono">' + esc(d.supplier_id) + '</div></td>' +
+      '<td class="mono small nowrap">' + esc(d.lot_no) + '</td>' +
+      '<td class="mono small nowrap">' + esc(d.iqc_doc_no) + '</td>' +
+      '<td class="nowrap">' + tag(stage.name) + overdueTag + '</td>' +
+      '<td class="nowrap small">' + esc(d.createdAt.slice(0, 10)) + '</td>' +
+      (showCost ? '<td class="nowrap">' + sensitiveCost(d.unit_cost) + '</td>' : '') +
+      (showCost ? '<td>' + sensitiveConcession(d.concession) + '</td>' : '') +
+      '<td class="nowrap"><div class="tbl-actions">' + actions + '</div></td>' +
+      '</tr>';
+  }).join('');
+
+  var headers = '<th>SCAR 单号</th><th>供应商</th><th>批次号</th><th>关联 IQC</th><th>阶段</th><th>创建</th>' +
+    (showCost ? '<th>内部采购底价</th><th>内部折让意见</th>' : '') + '<th>操作</th>';
+
+  var open = list.filter(function (s) { return s.stage < 6; }).length;
+  var review = list.filter(function (s) { return s.stage === 1 || s.stage === 3 || s.stage === 5; }).length;
+
+  return pageHead(
+    'SCAR / 8D 整改',
+    '供应商填写 D1–D8，SQE 审核 / 驳回 / 验收结案 · 共 ' + list.length + ' 张，进行中 ' + open + ' 张',
+    permBtn('导出列表', 'export:data', 'exportData', 'scar', '', true)
+  ) +
+    '<div class="notice">R-11：D1–D3 须 24–48h 提交、D4–D5 须 7 天内、D6–D8 须 14–30 天；<b>D4 未填“流出因”或只写“加强员工培训”必须驳回</b>。R-10：批次拒收 / 致命缺陷 / 加严检验必须强制关联 SCAR。</div>' +
+    '<div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
+    '<div class="kpi purple"><div class="kpi-label">进行中 SCAR</div><div class="kpi-value">' + open + '<small>张</small></div><div class="kpi-foot">待供应商提交 / 待审核 / 待验收</div></div>' +
+    '<div class="kpi amber"><div class="kpi-label">待 SQE 审核</div><div class="kpi-value">' + review + '<small>张</small></div><div class="kpi-foot">D1–D3 / D4–D5 / 验收环节</div></div>' +
+    '<div class="kpi red"><div class="kpi-label">超期升级</div><div class="kpi-value">' + list.filter(function (s) { return s.overdue && s.stage < 6; }).length + '<small>张</small></div><div class="kpi-foot">SLA 并行标记</div></div>' +
+    '</div>' +
+    '<div class="card"><div class="card-head"><div class="card-title">SCAR/8D 整改单</div><div class="card-sub">右侧抽屉内完成 8D 填写、驳回与结案</div><div class="right">' + (hasPerm('cost:view') ? tag('内部字段可见', 'blue') : tag('内部字段脱敏', 'gray')) + '</div></div>' +
+    '<div class="card-body tight"><div class="tbl-wrap"><table class="tbl"><thead><tr>' + headers + '</tr></thead><tbody>' +
+    (rows || '<tr><td colspan="9" class="empty">暂无数据</td></tr>') +
+    '</tbody></table></div></div></div>' +
+    '<div class="grid-2-even">' +
+    '<div class="card"><div class="card-head"><div class="card-title">状态机（V1.0）</div></div><div class="card-body"><div class="hint" style="line-height:1.9">草稿 → 待供应商提交 → D1-D3待审 →（D1-D3驳回 | D4-D5待提交）→ D4-D5待审 →（D4-D5驳回 | D6-D8待提交）→ D6-D8待审 →（验收驳回 | 待SQE验收 → 结案）。D1-D3/D4-D5/D6-D8待审与待SQE验收均可并行标记 <b>超期升级</b>。</div></div></div>' +
+    '<div class="card"><div class="card-head"><div class="card-title">当前角色可做的动作</div></div><div class="card-body">' +
+    '<div class="stat-line" style="line-height:2">' +
+    '<span>填写提交 ' + (hasPerm('scar:submit') ? tag('可提交', 'green') : tag('无 scar:submit', 'gray')) + '</span>' +
+    '<span>审核通过 ' + (hasPerm('scar:verify') ? tag('可审核', 'green') : tag('无 scar:verify', 'gray')) + '</span>' +
+    '<span>驳回 ' + (hasPerm('scar:reject') ? tag('可驳回', 'green') : tag('无 scar:reject', 'gray')) + '</span>' +
+    '<span>结案 ' + (hasPerm('scar:close') ? tag('可结案', 'green') : tag('无 scar:close', 'gray')) + '</span>' +
+    '</div><div class="hint" style="margin-top:8px">按钮锁定态点击会返回 403 并写审计，不做“假隐藏”。</div></div></div>' +
+    '</div>';
+}
+
+/* ------------------------------ 库存推演 ------------------------------ */
+function renderInventory() {
+  var step = state.inv.step;
+  var cur = INV_STEPS[step];
+  var prev = INV_STEPS[step - 1] || { q: { pending: 0, available: 0, frozen: 0, ret: 0 } };
+  var sum = sumQ(cur.q);
+  var ok = sum === TOTAL_QTY;
+
+  var cards = [
+    { key: 'pending', label: '待检仓', cls: 'pending' },
+    { key: 'available', label: '合格可用仓', cls: 'available' },
+    { key: 'frozen', label: '冻结隔离仓', cls: 'frozen' },
+    { key: 'ret', label: '退货待出仓', cls: 'ret' }
+  ].map(function (w) {
+    var val = cur.q[w.key];
+    var d = val - prev.q[w.key];
+    var dText = d === 0 ? '本步无变动' : (d > 0 ? '+' : '') + fmt(d) + ' 件';
+    return '<div class="inv-card ' + w.cls + '">' +
+      '<div class="k">' + w.label + '</div>' +
+      '<div class="v">' + fmt(val) + '<small>件</small></div>' +
+      '<div class="d ' + (d > 0 ? 'up' : d < 0 ? 'down' : '') + '">' + dText + '</div>' +
+      '<div class="inv-bar"><i style="width:' + Math.min(100, val / TOTAL_QTY * 100) + '%"></i></div>' +
+      '</div>';
+  }).join('');
+
+  var dots = INV_STEPS.slice(1).map(function (s) {
+    var cls = s.n < step ? 'done' : s.n === step ? 'current' : '';
+    var canJump = hasPerm('stock:adjust');
+    return '<div class="step-dot ' + cls + (canJump ? '' : ' locked') + '" data-act="' + (canJump ? 'gotoStep' : 'denyPerm') + '" data-arg="' + (canJump ? s.n : 'stock:adjust') + '" title="第 ' + s.n + ' 步：' + esc(s.title) + '">' + s.n + '</div>';
+  }).join('');
+
+  var timeline = INV_STEPS.slice(1).map(function (s) {
+    var cls = s.n < step ? 'done' : s.n === step ? 'current' : '';
+    var sSum = sumQ(s.q);
+    return '<div class="tl-item ' + cls + '" data-act="' + (hasPerm('stock:adjust') ? 'gotoStep' : 'denyPerm') + '" data-arg="' + (hasPerm('stock:adjust') ? s.n : 'stock:adjust') + '">' +
+      '<div class="tl-dot">' + (s.n < step ? '✓' : s.n) + '</div>' +
+      '<div class="tl-body">' +
+      '<div class="tl-title">第 ' + s.n + ' 步 · ' + esc(s.title) + (s.n === step ? ' ' + tag('当前', 'blue') : '') + '</div>' +
+      '<div class="tl-desc">' + esc(s.action) + '</div>' +
+      '<div class="tl-q"><span>待检 <b>' + fmt(s.q.pending) + '</b></span><span>合格 <b>' + fmt(s.q.available) + '</b></span><span>冻结 <b>' + fmt(s.q.frozen) + '</b></span><span>退货待出 <b>' + fmt(s.q.ret) + '</b></span></div>' +
+      '</div>' +
+      '<div class="tl-sum">' + fmt(sSum) + (sSum === TOTAL_QTY ? ' ✅' : ' ❌') + '</div>' +
+      '</div>';
+  }).join('');
+
+  var canAdjust = hasPerm('stock:adjust');
+  var nextBtn;
+  if (!canAdjust) {
+    nextBtn = '<button type="button" class="btn primary locked" data-act="denyPerm" data-arg="stock:adjust" data-arg2="推进库存推演" title="无权限：需 stock:adjust">🔒 下一步</button>';
+  } else {
+    nextBtn = '<button type="button" class="btn primary" data-act="nextStep"' + (step >= 10 ? ' disabled' : '') + '>下一步 →</button>';
+  }
+  var prevBtn = '<button type="button" class="btn" data-act="prevStep"' + (step <= 1 ? ' disabled' : '') + '>上一步</button>';
+  var resetBtn = '<button type="button" class="btn" data-act="resetInv">重置</button>';
+
+  return pageHead(
+    '库存三态（四仓）推演' + tag('2,000 件', 'blue'),
+    '硅胶包胶钛丝骨架 · 批次 A / B 各 1,000 件 · 模拟业务推演测试数据',
+    permBtn('导出推演表', 'export:data', 'exportData', 'step', '', true)
+  ) +
+    '<div class="notice info">契约第 7 节唯一标准路径：<b>步骤 0</b> 为收货前基线（四仓合计 0，不参与断言）；<b>步骤 1–10</b> 每步断言「待检仓 + 合格可用仓 + 冻结隔离仓 + 退货待出仓 = 2,000」。</div>' +
+    '<div class="card">' +
+    '<div class="card-head"><div><div class="card-title">第 ' + step + ' / 10 步 · ' + esc(cur.title) + '</div><div class="card-sub">' + esc(cur.action) + '</div></div>' +
+    '<div class="right"><div class="step-bar">' + prevBtn + nextBtn + resetBtn + '</div></div></div>' +
+    '<div class="card-body">' +
+    '<div class="assert-banner' + (ok ? '' : ' bad') + '">' +
+    '<span>' + (ok ? '✅' : '❌') + ' 库存恒等断言</span>' +
+    '<span class="eq">' + fmt(cur.q.pending) + ' + ' + fmt(cur.q.available) + ' + ' + fmt(cur.q.frozen) + ' + ' + fmt(cur.q.ret) + ' = ' + fmt(sum) + ' / 2,000</span>' +
+    '<span class="spacer"></span>' +
+    '<span class="assert-pill">' + (ok ? '合计 = 2,000 ✅' : '合计 ≠ 2,000 ❌') + '</span>' +
+    '</div>' +
+    '<div class="inv-grid">' + cards + '</div>' +
+    '<div class="row" style="margin-bottom:10px"><span class="small muted">步骤跳转（仅 stock:adjust 可操作）：</span><div class="step-dots">' + dots + '</div><span class="spacer"></span><span class="small muted">当前四仓合计 <b>' + fmt(sum) + '</b></span></div>' +
+    '<div class="hint">' + (step === 10 ? '已到结案步：退货 200 件仍计入退货待出仓，V1.0 不做实际出库；重置后从第 1 步重新推演。' : '点击“下一步”按契约推进业务动作；任何一步若合计不等于 2,000，页面会立即标红并阻断继续推进。') + '</div>' +
+    '</div></div>' +
+    '<div class="grid-2">' +
+    '<div class="card"><div class="card-head"><div class="card-title">10 步推演时间线</div><div class="card-sub">每一步含四仓快照与合计校验</div></div><div class="card-body">' +
+    '<div class="hint" style="margin-bottom:8px">步骤 0（收货前基线）：待检 0 / 合格 0 / 冻结 0 / 退货待出 0，合计 <b>0</b> —— 基线不参与 2,000 断言。</div>' +
+    '<div class="tl">' + timeline + '</div></div></div>' +
+    '<div>' +
+    '<div class="card"><div class="card-head"><div class="card-title">推演口径与边界</div></div><div class="card-body">' +
+    '<div class="hint" style="line-height:1.9">① 对象：硅胶包胶钛丝骨架 2,000 件，批次 A=1,000、B=1,000；<br />② 步骤 4 的 MRB 处置只做内部转移（冻结 → 退货待出 / 合格），不改变总量；<br />③ 步骤 6–8、10 为单据动作，库存不变；<br />④ V1.0 不做实际出库，退货 200 件停在退货待出仓。</div>' +
+    '<div class="hint ok" style="margin-top:8px">断言结果：步骤 1–10 全部 <b>2,000 ✅</b>（可在“权限与审计”页查看自检项）。</div></div></div>' +
+    '<div class="card"><div class="card-head"><div class="card-title">库存操作权限</div><div class="right">' + (canAdjust ? tag('stock:adjust 已授权', 'green') : tag('stock:adjust 未授权', 'red')) + '</div></div><div class="card-body">' +
+    '<div class="hint">' + (canAdjust ? '当前角色可推进 / 回退 / 重置推演；每次操作写审计日志。' : '当前角色只有 stock:view，可查看但不能推进推演；点击“下一步”返回 403 并写审计（R-12）。') + '</div>' +
+    '<div class="stat-line" style="margin-top:8px"><span>stock:view ' + (hasPerm('stock:view') ? tag('✓', 'green') : tag('✗', 'gray')) + '</span><span>stock:adjust ' + (canAdjust ? tag('✓', 'green') : tag('✗', 'gray')) + '</span><span>export:data ' + (hasPerm('export:data') ? tag('✓', 'green') : tag('✗', 'gray')) + '</span></div>' +
+    '</div></div>' +
+    '</div></div>';
+}
+
+/* ------------------------------ 权限与审计 ------------------------------ */
+function renderSelfChecks() {
+  if (!state.selfChecks.length) return '';
+  return state.selfChecks.map(function (c) {
+    return '<div class="sc-row ' + (c.pass ? 'pass' : 'fail') + '"><span class="ic">' + (c.pass ? '✓' : '✗') + '</span><div><div>' + esc(c.name) + '</div><div class="d">' + esc(c.detail || '') + '</div></div></div>';
+  }).join('');
+}
+
+function renderRbac() {
+  var perms = ROLE_PERMISSIONS[state.role] || [];
+  var matrixPerms = ['iqc:view', 'iqc:create', 'iqc:submit', 'iqc:approve', 'iqc:reject', 'iqc:reinspect', 'disposition:approve', 'disposition:execute', 'disposition:reaudit', 'scar:submit', 'scar:verify', 'scar:reject', 'scar:close', 'stock:adjust', 'cost:view', 'audit:view', 'export:data', 'data:supplier-isolated'];
+
+  var matrixHead = '<th>角色</th>' + matrixPerms.map(function (p) { return '<th>' + esc(p) + '</th>'; }).join('');
+  var matrixRows = CONTRACT_ROLES.map(function (r) {
+    var cur = state.role === r ? ' class="cur"' : '';
+    return '<tr' + cur + '><td>' + esc(r) + (state.role === r ? ' ' + tag('当前', 'blue') : '') + '</td>' +
+      matrixPerms.map(function (p) {
+        var yes = (ROLE_PERMISSIONS[r] || []).indexOf(p) >= 0;
+        return '<td class="' + (yes ? 'yes' : 'no') + '">' + (yes ? '✓' : '—') + '</td>';
+      }).join('') + '</tr>';
+  }).join('');
+
+  var auditRows = state.audit.slice(0, 20).map(function (a) {
+    return '<tr><td class="nowrap mono muted">' + esc(a.time) + '</td><td class="nowrap">' + esc(a.actor) + '</td><td>' + esc(a.action) + '</td><td class="mono">' + esc(a.target) + '</td><td class="nowrap">' + tag(a.result) + '</td><td class="nowrap small">' + esc(a.rule) + '</td><td class="small muted">' + esc(a.note) + '</td></tr>';
+  }).join('');
+
+  var codeSnippet =
+    '<span class="c">/* 角色 → 权限点，唯一事实来源 */</span>\n' +
+    'var ROLE_PERMISSIONS = {\n' +
+    "  'SQE 质量工程师': ['iqc:view', 'iqc:create', 'iqc:submit', 'iqc:approve', 'iqc:reject', 'iqc:reinspect', 'disposition:view', 'disposition:approve', 'scar:view', 'scar:create', 'scar:verify', 'scar:reject', 'scar:close', 'stock:view', 'stock:adjust', 'audit:view', 'export:data'],\n" +
+    "  '外部供应商质量接口人': ['asn:view', 'iqc:view', 'disposition:view', 'scar:view', 'scar:submit', 'stock:view', 'export:data', 'data:supplier-isolated']\n" +
+    '};\n\n' +
+    '<span class="c">/* 唯一判定入口：菜单 / 字段 / 按钮全部走这里 */</span>\n' +
+    '<span class="k">function</span> hasPerm(perm) {\n' +
+    '  <span class="k">return</span> (ROLE_PERMISSIONS[state.role] || []).indexOf(perm) !== -1;\n' +
+    '}\n\n' +
+    '<span class="c">/* 禁止按角色名硬编码分支，权限点变化驱动 UI 重渲染 */</span>\n' +
+    "permBtn('验收结案', 'scar:close', 'closeScar', doc.id);";
+
+  return pageHead('权限与审计', 'ROLE_PERMISSIONS + hasPerm() 驱动全部菜单 / 字段 / 按钮；越权一律 403 + 审计', '') +
+    '<div class="grid-2">' +
+    '<div class="card"><div class="card-head"><div class="card-title">当前角色权限</div><div class="right">' + tag(ROLE_META[state.role].scope, 'blue') + '</div></div><div class="card-body">' +
+    '<div class="stat-line" style="margin-bottom:8px"><span>角色 <b>' + esc(state.role) + '</b></span><span>权限点 <b>' + perms.length + '</b></span><span>数据权限 <b>' + esc(ROLE_META[state.role].scope) + '</b></span></div>' +
+    '<div class="perm-list">' + perms.map(function (p) { return '<span class="perm">' + esc(p) + '</span>'; }).join('') + '</div>' +
+    '<div class="hint" style="margin-top:9px">切换顶部视角只会改变当前角色与权限点，<b>不会改变任何业务数据</b>；字段脱敏、按钮锁定、菜单可见性全部由权限点重新计算。</div>' +
+    '</div></div>' +
+    '<div class="card"><div class="card-head"><div class="card-title">实现方式（节选）</div></div><div class="card-body"><pre class="code">' + codeSnippet + '</pre></div></div>' +
+    '</div>' +
+    '<div class="card"><div class="card-head"><div class="card-title">功能权限矩阵（6 角色 × 关键权限点）</div><div class="card-sub">✓ 授权 / — 未授权</div></div><div class="card-body tight"><div class="tbl-wrap"><table class="tbl perm-table"><thead><tr>' + matrixHead + '</tr></thead><tbody>' + matrixRows + '</tbody></table></div></div></div>' +
+    '<div class="grid-2">' +
+    '<div class="card"><div class="card-head"><div class="card-title">原型自检</div><div class="card-sub">加载时执行，全部通过才视为可演示</div><div class="right">' + tag(state.selfChecks.filter(function (c) { return c.pass; }).length + ' / ' + state.selfChecks.length, 'green') + '</div></div><div class="card-body"><div class="selfcheck">' + renderSelfChecks() + '</div></div></div>' +
+    '<div class="card"><div class="card-head"><div class="card-title">数据权限模型</div></div><div class="card-body">' +
+    '<div class="hint" style="line-height:1.9">内部 5 档：<b>本人 / 本部门 / 本部门及下级 / 指定范围 / 全部</b><br />外部独立最严档：<b>外部单供应商（supplier_id 强隔离）</b>，不属于内部 5 档放宽。</div>' +
+    '<div class="stat-line" style="margin-top:9px"><span>当前：<b>' + esc(ROLE_META[state.role].scope) + '</b></span><span>本供应商：<b>' + (hasPerm('data:supplier-isolated') ? esc(state.currentSupplierId) : '全部（内部）') + '</b></span></div>' +
+    '<div class="hint warn" style="margin-top:8px">R-12：越权返回 403 并写审计；内部采购底价 / 内部折让评审意见按 cost:view 脱敏。</div>' +
+    '</div></div>' +
+    '</div>' +
+    '<div class="card"><div class="card-head"><div class="card-title">审计日志</div><div class="card-sub">最近 20 条 · 含越权拦截记录</div></div><div class="card-body tight"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>时间</th><th>操作角色</th><th>动作</th><th>对象</th><th>结果</th><th>规则</th><th>备注</th></tr></thead><tbody>' +
+    (auditRows || '<tr><td colspan="7" class="empty">暂无审计记录</td></tr>') +
+    '</tbody></table></div></div></div>';
+}
+
+/* ------------------------------ 抽屉 ------------------------------ */
+function infoItem(label, valueHtml, mono) {
+  return '<div class="info-item"><div class="k">' + esc(label) + '</div><div class="v' + (mono ? ' mono' : '') + '">' + valueHtml + '</div></div>';
+}
+
+function drawerShell(title, sub, body, foot) {
+  return '<div class="drawer-backdrop" data-act="closeDrawer"></div>' +
+    '<aside class="drawer" role="dialog" aria-label="' + esc(title) + '">' +
+    '<div class="drawer-head"><div style="min-width:0"><div class="drawer-title">' + title + '</div><div class="drawer-sub">' + sub + '</div></div><span class="spacer"></span><button type="button" class="icon-btn" data-act="closeDrawer" aria-label="关闭">✕</button></div>' +
+    '<div class="drawer-body">' + body + '</div>' +
+    '<div class="drawer-foot">' + foot + '</div>' +
+    '</aside>';
+}
+
+function renderScarDrawer() {
+  var d = currentScar();
+  if (!d) return '';
+  var stage = SCAR_STAGES[d.stage] || SCAR_STAGES[0];
+  var draft = state.drawer.draft;
+  var canSubmit = hasPerm('scar:submit');
+  var required = stage.fill || [];
+  var filled = D_SECTIONS.filter(function (s) { return String(draft[s.key] || '').trim(); }).length;
+  var pct = Math.round(filled / D_SECTIONS.length * 100);
+
+  var body = '';
+  body += '<div class="info-grid">' +
+    infoItem('SCAR 单号', esc(d.id), true) +
+    infoItem('当前阶段', tag(stage.name, d.stage === 6 ? 'green' : 'blue') + (d.overdue && d.stage < 6 ? ' ' + tag('超期升级', 'orange') : '')) +
+    infoItem('供应商', esc(supplierName(d.supplier_id)) + '<div class="small muted mono">' + esc(d.supplier_id) + '</div>') +
+    infoItem('批次号', esc(d.lot_no), true) +
+    infoItem('关联 IQC', esc(d.iqc_doc_no), true) +
+    infoItem('不良数量', fmt(d.defect_qty) + ' 件') +
+    infoItem('内部采购底价', sensitiveCost(d.unit_cost)) +
+    infoItem('内部折让评审意见', sensitiveConcession(d.concession)) +
+    infoItem('创建时间', esc(d.createdAt)) +
+    infoItem('结案时间', d.closedAt ? esc(d.closedAt) : '—') +
+    '</div>';
+
+  body += '<div class="hint" style="margin-bottom:10px"><b>问题描述：</b>' + esc(d.defect_desc) + '</div>';
+
+  if (d.rejectReason) {
+    body += '<div class="hint danger" style="margin-bottom:10px"><b>最近驳回原因：</b>' + esc(d.rejectReason) + '</div>';
+  }
+
+  if (state.drawer.inlineError) {
+    body += '<div class="inline-error"><span>⚠</span><div>' + esc(state.drawer.inlineError) + '</div></div>';
+  }
+
+  body += '<div class="row" style="margin-bottom:4px"><span class="small muted">8D 填写完整度</span><b class="small">' + filled + ' / 9 字段</b><span class="spacer"></span><span class="small muted">SLA：D1–D3 24–48h · D4–D5 7 天 · D6–D8 14–30 天</span></div>';
+  body += '<div class="progress"><i style="width:' + pct + '%"></i></div>';
+
+  if (stage.owner === 'supplier' && !canSubmit) {
+    body += '<div class="hint warn" style="margin:9px 0">当前角色缺少 <b>scar:submit</b> 权限：8D 内容只读，须由「外部供应商质量接口人」填写并提交（R-12）。</div>';
+  }
+  if (stage.owner === 'sqe') {
+    body += '<div class="hint info" style="margin:9px 0">当前处于审核环节：SQE 可填写驳回原因打回，或审核通过 / 验收结案。<b>驳回原因必填（≥5 字）</b>。</div>';
+  }
+
+  D_SECTIONS.forEach(function (s) {
+    var req = required.indexOf(s.key) >= 0;
+    var editable = canSubmit && stage.owner === 'supplier' && req;
+    var note = editable ? '可编辑' : (canSubmit ? (req ? '' : '非本阶段') : '只读');
+    body += '<div class="d-section' + (req ? ' required' : '') + '">' +
+      '<div class="dh"><span class="d-no">' + s.no + '</span><span class="d-label">' + esc(s.label) + '</span>' +
+      (req ? '<span class="d-req">本阶段必填</span>' : '') +
+      '<span class="d-note">' + note + '</span></div>' +
+      '<textarea data-bind="drawer.draft.' + s.key + '" rows="' + (s.key === 'd4_escape' ? 2 : 3) + '" placeholder="' + esc(s.ph) + '"' + (editable ? '' : ' readonly') + '>' + esc(draft[s.key] || '') + '</textarea>' +
+      '</div>';
+  });
+
+  if (state.drawer.rejecting) {
+    body += '<div class="d-section" style="border-color:#fca5a5"><div class="dh"><span class="d-label">驳回原因（必填，≥5 字）</span><span class="d-note">将随单据留痕</span></div>' +
+      '<textarea data-bind="drawer.rejectReason" rows="3" placeholder="例如：D4 未填写流出因，无法证明厂内拦截失效环节，请补充 SIP-03 首件检验记录后重新提交">' + esc(state.drawer.rejectReason || '') + '</textarea></div>';
+  }
+
+  body += '<div class="card-title" style="margin:12px 0 6px;font-size:12px">阶段流转记录</div><div class="stage-hist">' +
+    d.history.map(function (h) {
+      return '<div class="h-row"><span class="h-time">' + esc(h.time) + '</span><span class="h-by">' + esc(h.by) + '</span><span class="h-text">' + esc(h.text) + '</span></div>';
+    }).join('') + '</div>';
+
+  if (state.drawer.apiLog.length) {
+    body += '<div class="card-title" style="margin:12px 0 4px;font-size:12px">接口调用记录（模拟服务端）</div><div class="api-log">' + state.drawer.apiLog.map(function (l) { return esc(l); }).join('\n') + '</div>';
+  }
+
+  var foot = '';
+  if (state.drawer.rejecting) {
+    foot += '<div class="row" style="width:100%"><span class="small muted">驳回将打回至：' + esc(SCAR_STAGES[stage.rejectTo] ? SCAR_STAGES[stage.rejectTo].name : '—') + '</span><span class="spacer"></span>' +
+      '<button type="button" class="btn" data-act="toggleReject">取消</button>' +
+      '<button type="button" class="btn danger" data-act="confirmReject">确认驳回并打回</button></div>';
+  } else {
+    if (stage.owner === 'supplier') {
+      foot += permBtn(stage.submitLabel, 'scar:submit', 'submitStage', '', 'primary');
+      foot += '<button type="button" class="btn ghost small" data-act="bypassSubmit" title="演示：前端拦截被绕过时，服务端仍返回 422 R-11">绕过前端直调接口</button>';
+    } else if (stage.owner === 'sqe') {
+      if (d.stage === 5) {
+        foot += permBtn('验收结案', 'scar:close', 'closeScar', '', 'success');
+      } else {
+        foot += permBtn('审核通过', 'scar:verify', 'approveStage', '', 'primary');
+      }
+      foot += permBtn('驳回并打回', 'scar:reject', 'toggleReject', '', 'danger');
+    } else {
+      foot += '<span class="small muted">已完成结案归档，D1–D8 只读；禁止物理删除（R-09）。</span>';
+    }
+    foot += '<span class="spacer"></span><button type="button" class="btn" data-act="closeDrawer">关闭</button>';
+  }
+
+  return drawerShell('SCAR/8D 整改单 · ' + esc(d.id), '阶段：' + esc(stage.name) + ' · 批次 ' + esc(d.lot_no) + ' · 供应商 ' + esc(supplierName(d.supplier_id)), body, foot);
+}
+
+function renderIqcDrawer() {
+  var d = getIqc(state.drawer.id);
+  if (!d) return '';
+  var body = '<div class="info-grid">' +
+    infoItem('单据号', esc(d.no), true) +
+    infoItem('状态', tag(d.status) + (d.overdue ? ' ' + tag('超期升级', 'orange') : '')) +
+    infoItem('批次号', esc(d.lot_no), true) +
+    infoItem('物料', esc(d.material_name) + '<div class="small muted mono">' + esc(d.material_code) + '</div>') +
+    infoItem('供应商', esc(supplierName(d.supplier_id)) + '<div class="small muted mono">' + esc(d.supplier_id) + '</div>') +
+    infoItem('采购组织', esc(d.purchase_org)) +
+    infoItem('批量', fmt(d.qty) + ' 件') +
+    infoItem('抽样数 n', d.sample + '（字码 ' + esc(d.level) + '）') +
+    infoItem('Ac / Re', d.ac + ' / ' + d.re + '（AQL ' + esc(d.aql) + '）') +
+    infoItem('主要 / 致命缺陷', d.major + ' / ' + d.critical) +
+    infoItem('检验结论', tag(d.conclusion)) +
+    infoItem('检验员 / 审批人', esc(d.inspector) + ' / ' + esc(d.approver)) +
+    infoItem('内部采购底价', sensitiveCost(d.unit_cost)) +
+    infoItem('内部折让评审意见', sensitiveConcession(d.concession)) +
+    '</div>' +
+    '<div class="hint" style="margin-bottom:8px">R-03/R-04：结论由 Ac/Re 自动锁定，人工不可改；R-06：结论不是“接收（合格）”时必须生成不良品处理单，否则 IQC 不能生效。</div>' +
+    '<div class="hint">字段来自源单锁定带出（R-07）；已生效单据禁止物理删除，更正只能走反审核回滚（R-09）。</div>';
+
+  var foot = '';
+  if (d.status === '草稿') foot += permBtn('提交审批', 'iqc:submit', 'submitIqc', d.no, 'primary');
+  if (d.status === '审批中') {
+    foot += permBtn('审批通过', 'iqc:approve', 'approveIqc', d.no, 'primary');
+    foot += permBtn('驳回', 'iqc:reject', 'openRejectIqc', d.no, 'danger');
+    foot += permBtn('撤回', 'iqc:submit', 'withdrawIqc', d.no, '');
+  }
+  if (d.status === '已生效') foot += permBtn('发起复验', 'iqc:reinspect', 'reinspectIqc', d.no, '');
+  if (d.status === '复验中') foot += permBtn('复验通过', 'iqc:approve', 'closeIqc', d.no, 'success');
+  foot += '<span class="spacer"></span><button type="button" class="btn" data-act="closeDrawer">关闭</button>';
+
+  return drawerShell('IQC 来料检验单 · ' + esc(d.no), '批次 ' + esc(d.lot_no) + ' · ' + esc(supplierName(d.supplier_id)) + ' · 结论 ' + esc(d.conclusion), body, foot);
+}
+
+function renderDrawer() {
+  if (!state.drawer.open) return '';
+  if (state.drawer.type === 'scar') return renderScarDrawer();
+  if (state.drawer.type === 'iqc') return renderIqcDrawer();
+  return '';
+}
+
+/* ------------------------------ 弹窗 ------------------------------ */
+function renderModal() {
+  var m = state.modal;
+  if (!m) return '';
+  var title = '';
+  var body = '';
+  var foot = '';
+
+  if (m.type === 'perms') {
+    var perms = ROLE_PERMISSIONS[state.role] || [];
+    title = '当前角色权限点';
+    body = '<div class="stat-line" style="margin-bottom:8px"><span>角色 <b>' + esc(state.role) + '</b></span><span>数据范围 <b>' + esc(ROLE_META[state.role].scope) + '</b></span><span>权限点 <b>' + perms.length + '</b></span></div>' +
+      '<div class="perm-list">' + perms.map(function (p) { return '<span class="perm">' + esc(p) + '</span>'; }).join('') + '</div>' +
+      '<div class="hint" style="margin-top:10px">如需更多权限，请联系质量主管授权；原型中所有按钮与字段均按上述权限点渲染。</div>';
+    foot = '<button type="button" class="btn primary" data-act="closeModal">知道了</button>';
+  } else if (m.type === 'confirmReverse') {
+    var doc = null;
+    for (var i = 0; i < DISPOSAL_DOCS.length; i++) { if (DISPOSAL_DOCS[i].no === m.arg) { doc = DISPOSAL_DOCS[i]; break; } }
+    title = '反审核确认';
+    body = '<div class="hint danger" style="margin-bottom:10px">反审核将把库存变动同步回滚，单据回到「草稿（回滚）」，<b>不物理删除</b>，全过程留痕（R-09）。</div>' +
+      '<div class="info-grid">' +
+      infoItem('单据号', esc(m.arg), true) +
+      infoItem('关联 IQC', esc(doc ? doc.iqc_doc_no : '—'), true) +
+      infoItem('批次号', esc(doc ? doc.lot_no : '—'), true) +
+      infoItem('当前状态', doc ? tag(doc.status) : '—') +
+      '</div>' +
+      '<div class="hint">四仓变动将按原单反向冲销，变动合计仍为 0（R-08）。</div>';
+    foot = '<button type="button" class="btn" data-act="closeModal">取消</button><button type="button" class="btn danger" data-act="confirmReverse">确认反审核（库存回滚）</button>';
+  } else if (m.type === 'rejectIqc') {
+    title = '驳回 IQC 来料检验单';
+    body = '<div class="hint" style="margin-bottom:9px">单据 <b class="mono">' + esc(m.arg) + '</b> 将退回「草稿」并保留驳回原因，可修改后重提。</div>' +
+      '<div class="field"><label>驳回原因（必填，≥5 字）</label><textarea data-bind="modal.reason" rows="4" placeholder="例如：抽样数 n 与字码不匹配，请按 R-02 重新抽样后提交">' + esc(m.reason || '') + '</textarea></div>';
+    foot = '<button type="button" class="btn" data-act="closeModal">取消</button><button type="button" class="btn danger" data-act="confirmRejectIqc">确认驳回</button>';
+  }
+
+  return '<div class="modal-backdrop" data-act="closeModal"></div>' +
+    '<div class="modal-card" role="dialog" aria-label="' + esc(title) + '">' +
+    '<div class="modal-head"><span class="t">' + esc(title) + '</span><span class="spacer" style="flex:1"></span><button type="button" class="icon-btn" data-act="closeModal">✕</button></div>' +
+    '<div class="modal-body">' + body + '</div>' +
+    '<div class="modal-foot">' + foot + '</div>' +
+    '</div>';
+}
+
+/* ------------------------------ 自检 ------------------------------ */
+function runSelfChecks() {
+  var out = [];
+
+  var rolesOk = CONTRACT_ROLES.length === Object.keys(ROLE_PERMISSIONS).length && CONTRACT_ROLES.every(function (r) { return Array.isArray(ROLE_PERMISSIONS[r]); });
+  out.push({ name: '契约 6 角色 × 权限表一一对应', pass: rolesOk, detail: rolesOk ? '采购员 / 仓库收货员 / IQC 检验员 / SQE 质量工程师 / MRB/质量主管 / 外部供应商质量接口人' : '角色或权限表缺失' });
+
+  var need = ['iqc:view', 'iqc:create', 'iqc:approve', 'scar:submit', 'scar:reject', 'scar:close', 'cost:view', 'stock:adjust', 'export:data'];
+  var missing = need.filter(function (p) {
+    return !Object.keys(ROLE_PERMISSIONS).some(function (r) { return ROLE_PERMISSIONS[r].indexOf(p) >= 0; });
+  });
+  out.push({ name: '关键权限点全覆盖（含 iqc / scar / cost / stock / export）', pass: missing.length === 0, detail: missing.length ? '缺失：' + missing.join('、') : '9 / 9 权限点至少被一个角色持有' });
+
+  var bad = INV_STEPS.filter(function (s) { return !s.baseline && sumQ(s.q) !== TOTAL_QTY; });
+  out.push({ name: '库存推演 10 步四仓合计恒等于 2,000', pass: bad.length === 0, detail: bad.length ? '异常步骤：' + bad.map(function (s) { return s.n; }).join('、') : '步骤 1–10 全部通过；步骤 0 为收货前基线（0 件）' });
+
+  var cases = [
+    { batch: 1000, aql: '1.0', code: 'J', n: 80, ac: 2, re: 3 },
+    { batch: 1200, aql: '1.0', code: 'J', n: 80, ac: 2, re: 3 },
+    { batch: 1201, aql: '0.65', code: 'K', n: 125, ac: 2, re: 3 },
+    { batch: 1500, aql: '1.0', code: 'K', n: 125, ac: 3, re: 4 },
+    { batch: 3200, aql: '2.5', code: 'K', n: 125, ac: 7, re: 8 }
+  ];
+  var caseFail = cases.filter(function (c) {
+    var r = resolveSample(c.batch, c.aql);
+    return r.status !== 'ok' || r.code !== c.code || r.n !== c.n || r.ac !== c.ac || r.re !== c.re;
+  });
+  out.push({ name: '抽样参数表 5 组边界校验（J/K · n · Ac/Re）', pass: caseFail.length === 0, detail: caseFail.length ? '失败 ' + caseFail.length + ' 组' : '501–1,200 → J/80；1,201–3,200 → K/125；AQL 0.65/1.0/2.5 组合正确' });
+
+  var nc1 = resolveSample(800, '0.65');
+  var nc2 = resolveSample(800, '2.5');
+  var oob1 = resolveSample(400, '1.0');
+  var oob2 = resolveSample(5000, '1.0');
+  var passNC = nc1.status === 'not_configured' && nc2.status === 'not_configured' && oob1.status === 'out_of_table' && oob2.status === 'out_of_table';
+  out.push({ name: '未配置 / 超范围组合阻断（R-01 / R-05）', pass: passNC, detail: passNC ? 'J+AQL0.65、J+AQL2.5 显示“参数未配置，需 SQE 维护”；400 / 5,000 件阻断提交' : '阻断逻辑异常' });
+
+  var saved = { batch: state.calc.batch, major: state.calc.major, critical: state.calc.critical, aql: state.calc.aql };
+  state.calc = { batch: '1000', major: '2', critical: '0', aql: '1.0' };
+  var vAccept = judgeCalc().verdict === 'accept';
+  state.calc = { batch: '1000', major: '3', critical: '0', aql: '1.0' };
+  var vReject = judgeCalc().verdict === 'reject';
+  state.calc = { batch: '1500', major: '0', critical: '1', aql: '1.0' };
+  var crJudge = judgeCalc();
+  var vCr = crJudge.verdict === 'reject' && crJudge.rule === 'R-04';
+  state.calc = saved;
+  out.push({ name: '判定规则 R-03 / R-04 自动锁定', pass: vAccept && vReject && vCr, detail: vAccept && vReject && vCr ? 'MAJ 2 → 接收；MAJ 3 → 拒收；CR 1 → 拒收并强制 SCAR' : '判定规则异常' });
+
+  var badD = validateD4Fields({ d4_root: '加强员工培训', d4_escape: '加强员工培训' });
+  var goodD = validateD4Fields({ d4_root: '模具抽芯机构磨损导致包胶厚度波动 0.3mm 超差', d4_escape: '首件检验未按 SIP-03 测量包胶厚度，首模件直接流出至装配线' });
+  out.push({ name: 'D4 流出因校验（R-11）', pass: badD.length > 0 && goodD.length === 0, detail: badD.length > 0 && goodD.length === 0 ? '空泛“加强员工培训”被拦截；含具体流出环节的 D4 通过' : 'D4 校验异常' });
+
+  return out;
+}
+
+/* ------------------------------ 启动 ------------------------------ */
+function init() {
+  state.selfChecks = runSelfChecks();
+
+  document.addEventListener('click', onDocumentClick);
+  document.addEventListener('input', onDocumentInput);
+  document.addEventListener('change', onDocumentChange);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (state.modal) { state.modal = null; render(); }
+      else if (state.drawer.open) { closeDrawer(); }
+    }
+  });
+
+  render({ keepScroll: false });
+}
+
+init();
+</script>
+</body>
+</html>
